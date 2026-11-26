@@ -24,3 +24,26 @@
 .perfil-grupo:target { scroll-margin-top: var(--espaco-16); }
 .perfil-coluna button:focus-visible { outline-color: var(--cor-superficie); }
 @media (max-width: 479px) { .perfil-identificacao__acoes { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.perfil-formularios { background: var(--cor-superficie); color: var(--cor-texto); border: var(--borda-1); border-radius: 8px; }
+.perfil-identificacao { padding-bottom: 1rem; border-bottom: var(--borda-1); }
+.perfil-identificacao__acoes .ui-botao { color: var(--cor-texto); background: var(--cor-superficie); }
+.perfil-identificacao__acoes .ui-botao--terciario { border-color: var(--cor-borda); }
+.perfil-identificacao__acoes .ui-botao:hover:not(:disabled) { background: var(--cor-fundo); }
+.perfil-grupo + .perfil-grupo { border-color: var(--cor-borda); }
+.perfil-formularios .ui-campo label { color: var(--cor-texto); }
+.perfil-coluna button:focus-visible { outline-color: var(--cor-texto); }
+@media (min-width: 1100px) {
+  .perfil-coluna { max-width: 1320px; }
+  .perfil-formularios {
+    display: grid;
+    grid-template-columns: minmax(240px, .7fr) minmax(0, 1.3fr);
+    grid-template-rows: auto auto;
+    column-gap: 2rem;
+    padding: 2rem;
+  }
+  .perfil-identificacao { grid-column: 1; grid-row: 1 / span 2; display: grid; align-content: start; justify-items: start; padding: 1rem 1.5rem 0 0; border: 0; border-right: var(--borda-1); }
+  .perfil-identificacao__acoes { width: 100%; margin: 1rem 0 0; }
+  .perfil-grupo { grid-column: 2; }
+  .perfil-grupo + .perfil-grupo { margin-top: 1.25rem; padding-top: 1.25rem; }
+  .perfil-grupo__campos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+}

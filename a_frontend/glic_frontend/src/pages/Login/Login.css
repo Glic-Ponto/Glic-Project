@@ -9,3 +9,5 @@
 .pagina-login__cadastro a:focus-visible { outline-color: var(--cor-primaria); }
 @media (min-width: 768px) { .pagina-login { padding-inline: var(--espaco-48); } }
 @media (max-width: 479px) { .pagina-login__acao, .pagina-login__acao .ui-botao { width: 100%; } }
+.pagina-login { max-width: 460px; padding-top: clamp(2rem, 8vh, 5rem); }
+.pagina-login__formulario { margin-top: 1.5rem; }

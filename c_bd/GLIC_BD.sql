@@ -1,5 +1,5 @@
 CREATE DATABASE IF NOT EXISTS glic
-  CHARACTER SET utf8mb4
+  CHARACTER SET utf8mbvg 4
   COLLATE utf8mb4_unicode_ci;
 
 USE glic;
@@ -101,3 +101,4 @@ CREATE TABLE IF NOT EXISTS despesa (
         FOREIGN KEY (id_movimentacao) REFERENCES movimentacao_financeira(id_movimentacao)
 );
 
+ 

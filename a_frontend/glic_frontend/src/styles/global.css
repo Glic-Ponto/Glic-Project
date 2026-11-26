@@ -1,6 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 * { box-sizing: border-box; }
 html { min-width: 320px; background: var(--cor-fundo); }
+::selection { color: #fff; background: var(--cor-primaria-escura); }
+input, textarea { caret-color: var(--cor-primaria); }
 body { margin: 0; color: var(--cor-texto); background: var(--cor-fundo); font-family: var(--fonte-principal); font-size: var(--texto-corpo-tamanho); line-height: var(--texto-corpo-altura); }
 button, input, select, textarea { font: inherit; }
 button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { outline-offset: 2px; }
@@ -12,6 +14,7 @@ p { margin: 0; }
 a { color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--cor-primaria); }
 .pagina-pendente { padding: var(--espaco-24) var(--espaco-16); }
 .pagina-pendente p { margin-top: var(--espaco-16); color: var(--cor-texto-secundario); }
 @media (min-width: 768px) { .pagina-pendente { padding: var(--espaco-32); } }

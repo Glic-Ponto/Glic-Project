@@ -1,16 +1,26 @@
 :root {
-  --cor-fundo: #F5F5F4;
-  --cor-superficie: #FAFAF9;
-  --cor-secundaria: #1A1A1A;
-  --cor-secundaria-hover: #333333;
-  --cor-primaria: #D71920;
-  --cor-primaria-escura: #A8121A;
-  --cor-texto: #1A1A1A;
-  --cor-texto-secundario: #525252;
-  --cor-borda: #C4C4C4;
-  --cor-sucesso: #166534;
-  --cor-alerta: #92400E;
-  --cor-erro: #B91C1C;
+  --cor-fundo: #F5F3F0;
+  --cor-superficie: #FFFEFC;
+  --cor-secundaria: #292523;
+  --cor-secundaria-hover: #403936;
+  --cor-primaria: #C91F2A;
+  --cor-primaria-escura: #A81721;
+  --cor-primaria-tinta: #FBEAEC;
+  --cor-texto: #241F1D;
+  --cor-texto-secundario: #5C514D;
+  --cor-borda: #D2CBC6;
+  --cor-sucesso: #176344;
+  --cor-sucesso-fundo: #E8F4EE;
+  --cor-alerta: #80500B;
+  --cor-alerta-fundo: #FBF1D9;
+  --cor-erro: #A51D28;
+  --cor-erro-fundo: #FBEAEC;
+  --cor-informacao: #245D72;
+  --cor-informacao-fundo: #E8F2F5;
+  --cor-dados-1: #B21F2D;
+  --cor-dados-2: #286D83;
+  --cor-dados-3: #A36B17;
+  --cor-dados-4: #3B7654;
   --fonte-principal: Inter, sans-serif;
   --texto-h1-tamanho: 1.25rem;
   --texto-h1-peso: 700;
@@ -56,16 +66,17 @@
   --espaco-secao: .75rem;
   --padding-card: .75rem;
   --borda-1: 1px solid var(--cor-borda);
-  --foco-anel: 2px solid var(--cor-texto);
+  --foco-anel: 2px solid var(--cor-primaria);
   --altura-cabecalho: 56px;
   --largura-menu: 248px;
+  --largura-menu-recolhido: 72px;
 }
 @media (min-width: 768px) {
   :root { --altura-controle: 32px; --espaco-controle-y: .25rem; --espaco-conteudo-x: 1.25rem; }
 }
 @media (min-width: 1024px) {
-  /* Menu estreito das referências: cerca de 1/6 da composição útil de 1024 px. */
-  :root { --largura-menu: 160px; }
+  /* Largura confortável para navegação desktop sem desperdiçar a área de conteúdo. */
+  :root { --largura-menu: 216px; }
 }
 @media (pointer: coarse) {
   :root { --altura-controle: 44px; }

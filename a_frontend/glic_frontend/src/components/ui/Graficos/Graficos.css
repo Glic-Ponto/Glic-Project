@@ -6,3 +6,13 @@
 .ui-graficos__dados summary { min-height: var(--altura-controle); cursor: pointer; display: flex; align-items: center; color: var(--cor-texto-secundario); }
 .ui-graficos__dados table { border-collapse: collapse; width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
 .ui-graficos__dados th, .ui-graficos__dados td { padding: var(--espaco-8); border: var(--borda-1); text-align: left; }
+.ui-graficos__selecao { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: 48px; margin-top: .75rem; padding: .75rem 1rem; border: 1px solid var(--cor-borda); border-radius: 6px; background: var(--cor-fundo); color: var(--cor-texto-secundario); font-size: .8125rem; }
+.ui-graficos__selecao strong { color: var(--cor-texto); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.ui-graficos__ponto, .ui-graficos__barra { cursor: pointer; }
+.ui-graficos__ponto:focus-visible, .ui-graficos__barra:focus-visible { outline: none; stroke: var(--cor-primaria); stroke-width: 3px; }
+.ui-graficos__ponto:hover { r: 6; }
+.ui-graficos--interativo .recharts-surface { overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-graficos--interativo .recharts-line-curve,
+  .ui-graficos--interativo .recharts-rectangle { transition: none !important; }
+}

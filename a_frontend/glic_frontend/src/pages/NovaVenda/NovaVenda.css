@@ -10,14 +10,14 @@
 .nova-venda__secao--tipoVeiculo .nova-venda__opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 70%; margin-inline: auto; }
 .nova-venda__opcao, .nova-venda__produto { border: 1px solid #b8b8b8; border-radius: var(--raio-6); background: var(--cor-superficie); color: var(--cor-texto); font: inherit; font-size: .8125rem; min-width: 0; }
 .nova-venda__opcao { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px; overflow-wrap: anywhere; }
-.nova-venda__opcao[aria-pressed=true], .nova-venda__produto[aria-pressed=true] { border-color: var(--cor-primaria); box-shadow: inset 0 0 0 1px var(--cor-primaria); }
+.nova-venda__opcao[aria-pressed=true], .nova-venda__produto[aria-pressed=true] { border-color: var(--cor-primaria); background: var(--cor-primaria-tinta); color: var(--cor-primaria-escura); box-shadow: inset 0 0 0 1px var(--cor-primaria); }
 .nova-venda__opcao:disabled, .nova-venda__produto:disabled { cursor: default; }
 .nova-venda__produto:disabled:not([aria-pressed=true]) { opacity: .65; }
 .nova-venda__busca { display: flex; align-items: center; gap: 8px; border: var(--borda-1); border-radius: var(--raio-6); padding: 0 8px; margin-bottom: 10px; background: var(--cor-superficie); color: var(--cor-texto); }
 .nova-venda__busca input { width: 100%; min-width: 0; min-height: var(--altura-controle); border: 0; background: transparent; color: inherit; font: inherit; font-size: .8125rem; }
 .nova-venda__produtos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .nova-venda__produto { display: flex; text-align: left; align-items: center; gap: 6px; padding: 8px; }
-.nova-venda__produto-icone { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 40px; border-radius: 4px; background: var(--cor-fundo); }
+.nova-venda__produto-icone { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 40px; border-radius: 4px; background: var(--cor-informacao-fundo); color: var(--cor-informacao); }
 .nova-venda__produto-dados { display: grid; gap: 4px; min-width: 0; }
 .nova-venda__produto-dados strong { font-size: .75rem; overflow-wrap: anywhere; }
 .nova-venda__produto-dados span, .nova-venda__produto-dados small { color: var(--cor-texto-secundario); font-size: .75rem; }

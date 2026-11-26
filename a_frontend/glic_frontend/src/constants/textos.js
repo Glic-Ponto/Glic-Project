@@ -9,6 +9,8 @@ export const textos = {
     trocarSenha: "Trocar de senha",
     abrirMenu: "Abrir menu principal",
     fecharMenu: "Fechar menu principal",
+    recolherMenu: "Recolher menu lateral",
+    expandirMenu: "Expandir menu lateral",
     carregando: "[texto a definir]",
     erroConexao: "Não foi possível carregar os indicadores do Dashboard. Verifique se o servidor back-end está em execução.",
     listaSemUsuarios: "[texto a definir]",

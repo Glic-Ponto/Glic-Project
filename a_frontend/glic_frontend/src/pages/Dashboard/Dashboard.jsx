@@ -33,8 +33,23 @@ export default function Dashboard() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
 
+  async function tentarNovamente() {
+    setCarregando(true);
+    setErro(false);
+    try {
+      const dados = await obterResumoDashboard(periodo, periodoPersonalizado);
+      setResumo(dados);
+    } catch {
+      setErro(true);
+    } finally {
+      setCarregando(false);
+    }
+  }
+
   useEffect(() => {
     let ativo = true;
+    setResumo(null);
+    setErro(false);
     setCarregando(true);
     if (periodo === "personalizado" && !periodoPersonalizado) return;
     obterResumoDashboard(periodo, periodoPersonalizado).then((dados) => {
@@ -62,17 +77,18 @@ export default function Dashboard() {
   ];
 
   return <section className="pagina-dashboard" aria-labelledby="titulo-pagina">
-    <AcoesCabecalho><ControleSegmentado rotulo="Período" opcoes={t.periodos} valor={periodo} onChange={alterarPeriodo} desabilitado={carregando} /></AcoesCabecalho>
-    {erro && <div className="dashboard__erro" role="alert" aria-live="assertive"><AlertCircle aria-hidden="true" />{t.erroConexao}</div>}
+    <AcoesCabecalho><ControleSegmentado rotulo="Período" opcoes={t.periodos} valor={periodo} onChange={alterarPeriodo} /></AcoesCabecalho>
+    {erro && <div className="dashboard__erro" role="alert" aria-live="assertive"><AlertCircle aria-hidden="true" /><span>{t.erroConexao}</span><Botao variante="secundario" tamanho="pequeno" onClick={tentarNovamente}>Tentar novamente</Botao></div>}
     <div className="dashboard__kpis">
-      {kpis.map((kpi) => <CartaoKpi key={kpi.titulo} titulo={kpi.titulo} valor={kpi.valor} carregando={carregando} />)}
+      {kpis.map((kpi) => <CartaoKpi key={kpi.titulo} titulo={kpi.titulo} valor={erro ? "Indisponível" : kpi.valor} carregando={carregando} />)}
     </div>
+    {!erro && <>
     <div className="dashboard__grafico-principal">
-      {resumo && <Graficos titulo={t.faturamentoPeriodo} descricao={resumo.intervalo.porHora ? "Valores de faturamento por hora no período selecionado." : "Valores de faturamento por dia no período selecionado."} dados={resumo.faturamentoPorDia} tipo="linha" formatarValor={moeda} formatarRotulo={(valor, itens) => itens?.[0]?.payload?.rotuloCompleto || valor} />}
+      {resumo && <Graficos titulo={t.faturamentoPeriodo} descricao={resumo.intervalo.porHora ? "Valores de faturamento por hora no período selecionado." : "Valores de faturamento por dia no período selecionado."} dados={resumo.faturamentoPorDia} tipo="linha" formatarValor={moeda} formatarRotulo={(valor, itens) => itens?.[0]?.payload?.rotuloCompleto || valor} interativo />}
       {carregando && <div className="dashboard__esqueleto" aria-label="Carregando gráfico de faturamento" />}
     </div>
     <div className="dashboard__graficos-secundarios">
-      {resumo && <Graficos titulo={t.faturamentoCategoria} descricao="Distribuição do faturamento por categoria de produto." dados={resumo.faturamentoPorCategoria} tipo="barra" formatarValor={moeda} />}
+      {resumo && <Graficos titulo={t.faturamentoCategoria} descricao="Distribuição do faturamento por categoria de produto." dados={resumo.faturamentoPorCategoria} tipo="barra" formatarValor={moeda} interativo />}
       <section className="dashboard__ranking" aria-labelledby="dashboard-ranking-titulo">
         <h2 id="dashboard-ranking-titulo">{t.servicosMaisVendidos}</h2>
         {carregando ? <div className="dashboard__esqueleto" aria-label="Carregando ranking" /> : resumo?.servicosMaisVendidos.some((item) => item.quantidade > 0) ?
@@ -80,11 +96,7 @@ export default function Dashboard() {
           <EstadoVazio texto="Nenhum serviço vendido no período." />}
       </section>
     </div>
-    <section className="dashboard__totais" aria-label="Totais financeiros">
-      <div><span>{t.receitas}</span><strong>{moeda(resumo?.receitas)}</strong></div>
-      <div><span>{t.despesas}</span><strong>{moeda(resumo?.despesas)}</strong></div>
-      <div><span>{t.resultado}</span><strong>{moeda(resumo?.resultado)}</strong></div>
-    </section>
+    </>}
     {["GERENTE", "ADMIN"].includes(usuario?.perfil) && <HistoricoFinanceiro />}
     {modalPeriodo && <DialogoVenda titulo="Período personalizado" onFechar={() => setModalPeriodo(false)} classe="dashboard__dialogo-periodo">
       <p>Selecione a data inicial e a data final para o gráfico.</p>

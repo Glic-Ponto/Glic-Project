@@ -49,7 +49,7 @@ export default function ComprovanteVenda({ venda }) {
     <header className="comprovante__cabecalho">
       <div className="comprovante__marca">
         <img src="/assets/logo-oficina-dsom.png" alt="Oficina DSom" />
-        <div><p>Glic Project</p><h1 id="comprovante-titulo">Comprovante de venda</h1></div>
+        <div><h1 id="comprovante-titulo">Comprovante de venda</h1></div>
       </div>
       <strong className="comprovante__selo">Documento não fiscal</strong>
     </header>

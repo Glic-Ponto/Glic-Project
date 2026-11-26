@@ -15,7 +15,7 @@ const titulos = {
   "/perfil": textos.perfil.titulo
 };
 
-export default function Cabecalho({ acoesRef }) {
+export default function Cabecalho({ acoesRef, confirmarNavegacao }) {
   const [menuAberto, setMenuAberto] = useState(false);
   const location = useLocation();
   const titulo = titulos[location.pathname] || textos.dashboard.titulo;
@@ -27,7 +27,7 @@ export default function Cabecalho({ acoesRef }) {
         <div className="cabecalho__acoes" ref={acoesRef} />
         <MenuPerfil />
       </header>
-      {menuAberto && <><button className="cabecalho__fundo" aria-label={textos.comuns.fecharMenu} onClick={() => setMenuAberto(false)} /><MenuLateral aberto onNavegar={() => setMenuAberto(false)} /></>}
+      {menuAberto && <><button className="cabecalho__fundo" aria-label={textos.comuns.fecharMenu} onClick={() => setMenuAberto(false)} /><MenuLateral aberto onNavegar={() => setMenuAberto(false)} confirmarNavegacao={confirmarNavegacao} /></>}
     </>
   );
 }
