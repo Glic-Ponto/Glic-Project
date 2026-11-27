@@ -5,6 +5,8 @@
 .comprovante__marca p { margin: 0 0 4px; color: #a8121a; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .comprovante__marca h1 { font-size: 1.35rem; }
 .comprovante__selo { flex-shrink: 0; padding: 8px 10px; border: 1px solid #8a8a8a; border-radius: 4px; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+.comprovante__selo { border: 0; border-radius: 20px; background: #e9f7f0; color: #168052; font-size: .65rem; text-transform: none; letter-spacing: 0; }
+.comprovante__selo--pendente { background: #fff5e3; color: #966000; }
 .comprovante__metadados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 24px 0; }
 .comprovante__metadados div { display: grid; gap: 4px; min-width: 0; }
 .comprovante__metadados strong { font-size: .75rem; color: #525252; }
@@ -35,6 +37,16 @@
   .comprovante__tabela td { padding: 0; border: 0; text-align: left; white-space: nowrap; }
   .comprovante__tabela td:first-child { grid-column: 1 / -1; width: auto; white-space: normal; }
   .comprovante__tabela td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 3px; color: #525252; font-size: .65rem; }
+}
+
+@media screen {
+  .pagina-comprovante--pronta { display: grid; place-items: start center; }
+  .pagina-comprovante > .comprovante { max-width: 720px; border: 1px solid #e4e9ef; border-radius: 10px; padding: 28px; color: #202b39; }
+  .comprovante__cabecalho { border-bottom: 1px solid #e5eaf0; }
+  .comprovante__marca p { color: #7c899a; letter-spacing: 0; text-transform: none; }
+  .comprovante__metadados strong { color: #718095; font-size: .64rem; text-transform: uppercase; }
+  .comprovante__tabela th, .comprovante__tabela td { border-color: #e5eaf0; }
+  .comprovante__total { border-top: 1px solid #e5eaf0; }
 }
 
 @page { size: A4 portrait; margin: 15mm; }

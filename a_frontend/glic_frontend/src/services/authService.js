@@ -13,6 +13,18 @@ export async function autenticar(email, senha) {
   }
 }
 
+export async function recuperarSessao() {
+  try { return await requisicao("/usuarios/sessao"); }
+  catch (erro) {
+    if (erro.status === 401) return null;
+    throw erro;
+  }
+}
+
+export async function encerrarSessao() {
+  await requisicao("/usuarios/logout", { method: "POST" });
+}
+
 export async function registrarUsuario({ nome, email, senha }) {
   try {
     return await requisicao("/usuarios/cadastro", {
@@ -50,8 +62,4 @@ export async function atualizarSenha(id, senhaAtual, senhaNova) {
     if (erro.status === 404) throw new Error("Usuário não encontrado.");
     throw erro;
   }
-}
-
-export function criarSessao(usuario) {
-  return { usuario, token: `mock-${usuario.id}-${Date.now()}` };
 }

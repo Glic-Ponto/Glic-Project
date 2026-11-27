@@ -35,6 +35,16 @@ public class UsuarioService {
         return new UsuarioResponseDto(usuario);
     }
 
+    @Transactional(readOnly = true)
+    public UsuarioResponseDto buscarSessao(Integer id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "SessÃ£o invÃ¡lida."));
+        if (!Boolean.TRUE.equals(usuario.getAtivo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Esta conta estÃ¡ inativa.");
+        }
+        return new UsuarioResponseDto(usuario);
+    }
+
     @Transactional
     public UsuarioResponseDto cadastrar(UsuarioCadastroRequestDto dto) {
         String email = dto.getEmail().trim();

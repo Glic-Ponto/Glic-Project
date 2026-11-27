@@ -36,6 +36,7 @@ export function dadosComprovanteValidos(venda) {
 }
 
 export default function ComprovanteVenda({ venda }) {
+  const orcamento = venda.status === "orcamento";
   const itens = venda.itens;
   const subtotalCalculado = itens.reduce((soma, item) => soma + subtotalItem(item), 0);
   const subtotal = Number.isFinite(Number(venda.subtotal)) ? Number(venda.subtotal) : subtotalCalculado;
@@ -49,48 +50,43 @@ export default function ComprovanteVenda({ venda }) {
     <header className="comprovante__cabecalho">
       <div className="comprovante__marca">
         <img src="/assets/logo-oficina-dsom.png" alt="Oficina DSom" />
-        <div><p>Glic Project</p><h1 id="comprovante-titulo">Comprovante de venda</h1></div>
+        <div><p>Oficina DSom · Gestão automotiva</p><h1 id="comprovante-titulo">{orcamento ? "Orçamento da venda" : "Comprovante de venda"}</h1></div>
       </div>
-      <strong className="comprovante__selo">Documento não fiscal</strong>
+      <strong className={`comprovante__selo${orcamento ? " comprovante__selo--pendente" : ""}`}>{orcamento ? "Aguardando aprovação" : "Pagamento confirmado"}</strong>
     </header>
 
     <section className="comprovante__metadados" aria-label="Informações da venda">
-      <div><strong>Venda</strong><span className="comprovante__codigo">{venda.id}</span></div>
-      <div><strong>Data da venda</strong><time dateTime={venda.data}>{dataHora(venda.data)}</time></div>
-      {cliente && <div><strong>Comprador / Cliente</strong><span>{cliente}</span></div>}
-      {responsavel && <div><strong>Responsável</strong><span>{responsavel}</span></div>}
-      {veiculo && <div><strong>Veículo</strong><span>{veiculo}</span></div>}
-      <div><strong>Status</strong><span>Finalizada</span></div>
+      <div><strong>{orcamento ? "Orçamento" : "Pedido"}</strong><span className="comprovante__codigo">{venda.id}</span></div>
+      <div><strong>Data</strong><time dateTime={venda.data}>{dataHora(venda.data)}</time></div>
+      {cliente && <div><strong>Cliente</strong><span>{cliente}{venda.telefoneCliente ? ` · ${venda.telefoneCliente}` : ""}</span></div>}
+      {responsavel && <div><strong>Vendedor</strong><span>{responsavel}</span></div>}
+      {veiculo && <div><strong>Veículo</strong><span>{veiculo}{venda.placa ? ` · ${venda.placa}` : ""}</span></div>}
     </section>
 
     <table className="comprovante__tabela">
       <caption>Produtos e serviços da venda</caption>
-      <thead><tr><th scope="col">Produto</th><th scope="col">Qtd.</th><th scope="col">Valor unitário</th><th scope="col">Subtotal</th></tr></thead>
+      <thead><tr><th scope="col">Descrição</th><th scope="col">Qtd.</th><th scope="col">Valor</th></tr></thead>
       <tbody>{itens.map((item, indice) => {
         const detalhes = [item.configuracao?.servico, item.configuracao?.tipoVeiculo, item.configuracao?.area].filter(Boolean);
         return <tr key={item.id || `${item.produtoId || "item"}-${indice}`}>
           <td><strong>{item.nome}</strong>{detalhes.length > 0 && <small>{detalhes.join(" · ")}</small>}</td>
           <td data-label="Qtd.">{item.quantidade}</td>
-          <td data-label="Valor unitário">{moeda(item.preco)}</td>
-          <td data-label="Subtotal">{moeda(subtotalItem(item))}</td>
+          <td data-label="Valor">{moeda(subtotalItem(item))}</td>
         </tr>;
       })}</tbody>
     </table>
 
     <section className="comprovante__totais" aria-label="Totais da venda">
-      <p><span>Subtotal dos produtos</span><span>{moeda(subtotal)}</span></p>
+      <p><span>Subtotal</span><span>{moeda(subtotal)}</span></p>
       {desconto > 0 && <p><span>Desconto</span><span>− {moeda(desconto)}</span></p>}
-      <p className="comprovante__total"><strong>Total da venda</strong><strong>{moeda(venda.total)}</strong></p>
+      <p className="comprovante__total"><strong>{orcamento ? "Total do orçamento" : `Total pago · ${pagamento || "Pagamento"}`}</strong><strong>{moeda(venda.total)}</strong></p>
     </section>
 
-    <section className="comprovante__pagamento" aria-labelledby="comprovante-pagamento">
-      <h2 id="comprovante-pagamento">Forma de pagamento</h2>
-      <p>{pagamento || "Não informada no registro da venda"}</p>
-    </section>
+    {pagamento && !orcamento && <section className="comprovante__pagamento" aria-labelledby="comprovante-pagamento"><h2 id="comprovante-pagamento">Forma de pagamento</h2><p>{pagamento}</p></section>}
 
     <footer className="comprovante__rodape">
-      <strong>Documento não fiscal</strong>
-      <p>Este documento é um comprovante não fiscal referente à venda registrada no sistema. Não substitui nota fiscal ou documento fiscal legalmente exigido.</p>
+      <strong>{orcamento ? "Orçamento não fiscal" : "Comprovante não fiscal"}</strong>
+      <p>{orcamento ? "Este orçamento aguarda aprovação do cliente e não registra recebimento nem altera o estoque." : "Documento demonstrativo referente à venda registrada no sistema."}</p>
     </footer>
   </article>;
 }

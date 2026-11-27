@@ -33,6 +33,10 @@ public class VendaRequestDto {
     private String cliente;
     @Schema(description = "Veículo do cliente. Atualmente não é gravado pelo back-end", example = "Onix 2020")
     private String veiculo;
+    private String telefoneCliente;
+    private String placa;
+    private String tipoVeiculo;
+    private String areaAplicacao;
     @Schema(description = "Forma de pagamento: DINHEIRO, CARTAO, PIX ou CREDIARIO. Se não for informada, usa PIX", example = "PIX")
     private String pagamento;
 
@@ -107,6 +111,15 @@ public class VendaRequestDto {
     public void setVeiculo(String veiculo) {
         this.veiculo = veiculo;
     }
+
+    public String getTelefoneCliente() { return telefoneCliente; }
+    public void setTelefoneCliente(String telefoneCliente) { this.telefoneCliente = telefoneCliente; }
+    public String getPlaca() { return placa; }
+    public void setPlaca(String placa) { this.placa = placa; }
+    public String getTipoVeiculo() { return tipoVeiculo; }
+    public void setTipoVeiculo(String tipoVeiculo) { this.tipoVeiculo = tipoVeiculo; }
+    public String getAreaAplicacao() { return areaAplicacao; }
+    public void setAreaAplicacao(String areaAplicacao) { this.areaAplicacao = areaAplicacao; }
 
     public String getPagamento() {
         return pagamento;

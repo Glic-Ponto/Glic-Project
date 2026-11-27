@@ -20,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/financeiro")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173"}, allowCredentials = "true")
 @Tag(name = "Financeiro", description = "Endpoints para consulta e cadastro de receitas e despesas")
 public class FinanceiroController {
 

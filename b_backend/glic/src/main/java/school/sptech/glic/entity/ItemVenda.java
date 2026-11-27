@@ -28,8 +28,24 @@ public class ItemVenda {
     private Venda venda;
 
     @ManyToOne
-    @JoinColumn(name = "id_produto", nullable = false)
+    @JoinColumn(name = "id_produto")
     private Produto produto;
+
+    @ManyToOne
+    @JoinColumn(name = "id_servico")
+    private Servico servico;
+
+    @Column(name = "nome_item", length = 120)
+    private String nomeItem;
+
+    @Column(name = "categoria_item", length = 100)
+    private String categoriaItem;
+
+    @Column(name = "tipo_veiculo", length = 60)
+    private String tipoVeiculo;
+
+    @Column(name = "area_aplicacao", length = 100)
+    private String areaAplicacao;
 
     @NotNull
     @Positive
@@ -77,6 +93,17 @@ public class ItemVenda {
     public void setProduto(Produto produto) {
         this.produto = produto;
     }
+
+    public Servico getServico() { return servico; }
+    public void setServico(Servico servico) { this.servico = servico; }
+    public String getNomeItem() { return nomeItem; }
+    public void setNomeItem(String nomeItem) { this.nomeItem = nomeItem; }
+    public String getCategoriaItem() { return categoriaItem; }
+    public void setCategoriaItem(String categoriaItem) { this.categoriaItem = categoriaItem; }
+    public String getTipoVeiculo() { return tipoVeiculo; }
+    public void setTipoVeiculo(String tipoVeiculo) { this.tipoVeiculo = tipoVeiculo; }
+    public String getAreaAplicacao() { return areaAplicacao; }
+    public void setAreaAplicacao(String areaAplicacao) { this.areaAplicacao = areaAplicacao; }
 
     public Integer getQuantidade() {
         return quantidade;

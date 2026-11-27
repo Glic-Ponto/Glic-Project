@@ -1,6 +1,6 @@
 /* TL01: painel escuro ocupa cerca de 32% da largura e traz o placeholder IMG centralizado. À direita, o título fica próximo ao topo, seguido pelos campos E-mail e Senha empilhados. O botão Entrar fica centralizado perto da base do painel de formulário. */
 import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { rotas } from "../../constants/rotas";
 import { textos } from "../../constants/textos";
@@ -12,6 +12,7 @@ import "./Login.css";
 export default function Login() {
   const { entrar } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erros, setErros] = useState({});
@@ -35,7 +36,7 @@ export default function Login() {
     setCarregando(true);
     try {
       await entrar(email, senha);
-      navigate(rotas.dashboard, { replace: true });
+      navigate(location.state?.from?.pathname || rotas.dashboard, { replace: true, state: location.state?.from?.state });
     } catch (erro) {
       setErroAutenticacao(erro.message || textos.login.erroAutenticacao);
     } finally {

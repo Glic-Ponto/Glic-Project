@@ -20,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/vendas")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173"}, allowCredentials = "true")
 @Tag(name = "Vendas", description = "Endpoints para registro e consulta de vendas que alimentam o Dashboard")
 public class VendaController {
 
@@ -50,7 +50,11 @@ public class VendaController {
             @ApiResponse(responseCode = "201", description = "Venda registrada com sucesso"),
             @ApiResponse(responseCode = "400", description = "Dados da venda inválidos")
     })
-    public ResponseEntity<VendaResponseDto> registrarVenda(@Valid @RequestBody VendaRequestDto dto) {
+    public ResponseEntity<VendaResponseDto> registrarVenda(@Valid @RequestBody VendaRequestDto dto, jakarta.servlet.http.HttpServletRequest request) {
+        jakarta.servlet.http.HttpSession sessao = request.getSession(false);
+        Object usuarioId = sessao == null ? null : sessao.getAttribute("usuarioId");
+        if (!(usuarioId instanceof Integer id)) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED);
+        dto.setUsuarioId(id.toString());
         VendaResponseDto salva = vendaService.registrarVenda(dto);
         return ResponseEntity.status(201).body(salva);
     }

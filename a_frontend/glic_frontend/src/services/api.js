@@ -3,6 +3,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 export async function requisicao(caminho, opcoes = {}) {
   const resposta = await fetch(`${API_URL}${caminho}`, {
     ...opcoes,
+    credentials: "include",
     headers: { "Content-Type": "application/json", ...opcoes.headers }
   });
   if (!resposta.ok) {

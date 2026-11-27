@@ -52,6 +52,27 @@ public class Venda {
     @Column(name = "observacao", length = 200)
     private String observacao;
 
+    @Column(name = "status", length = 20)
+    private String status;
+
+    @Column(name = "cliente_nome", length = 120)
+    private String clienteNome;
+
+    @Column(name = "cliente_telefone", length = 30)
+    private String clienteTelefone;
+
+    @Column(name = "veiculo", length = 120)
+    private String veiculo;
+
+    @Column(name = "placa_veiculo", length = 12)
+    private String placaVeiculo;
+
+    @Column(name = "tipo_veiculo", length = 60)
+    private String tipoVeiculo;
+
+    @Column(name = "area_aplicacao", length = 100)
+    private String areaAplicacao;
+
     @OneToMany(mappedBy = "venda", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonManagedReference
     private List<ItemVenda> itens = new ArrayList<>();
@@ -119,6 +140,21 @@ public class Venda {
     public void setObservacao(String observacao) {
         this.observacao = observacao;
     }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getClienteNome() { return clienteNome; }
+    public void setClienteNome(String clienteNome) { this.clienteNome = clienteNome; }
+    public String getClienteTelefone() { return clienteTelefone; }
+    public void setClienteTelefone(String clienteTelefone) { this.clienteTelefone = clienteTelefone; }
+    public String getVeiculo() { return veiculo; }
+    public void setVeiculo(String veiculo) { this.veiculo = veiculo; }
+    public String getPlacaVeiculo() { return placaVeiculo; }
+    public void setPlacaVeiculo(String placaVeiculo) { this.placaVeiculo = placaVeiculo; }
+    public String getTipoVeiculo() { return tipoVeiculo; }
+    public void setTipoVeiculo(String tipoVeiculo) { this.tipoVeiculo = tipoVeiculo; }
+    public String getAreaAplicacao() { return areaAplicacao; }
+    public void setAreaAplicacao(String areaAplicacao) { this.areaAplicacao = areaAplicacao; }
 
     public List<ItemVenda> getItens() {
         return itens;

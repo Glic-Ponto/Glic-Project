@@ -44,7 +44,7 @@ public class DashboardService {
         List<Venda> vendas = vendaRepository.findByDataVendaBetween(
                 intervalo.getInicio(),
                 intervalo.getFim()
-        );
+        ).stream().filter(venda -> !"ORCAMENTO".equalsIgnoreCase(venda.getStatus())).toList();
 
         List<PontoGraficoDto> faturamentoPorDia = criarSerie(intervalo);
         Map<String, Double> mapaCategorias = new HashMap<>();
@@ -70,9 +70,9 @@ public class DashboardService {
                     Produto produto = item.getProduto();
                     String categoria = (produto != null && produto.getCategoria() != null && !produto.getCategoria().isBlank())
                             ? produto.getCategoria()
-                            : "Sem categoria";
+                            : item.getCategoriaItem() != null ? item.getCategoriaItem() : "Serviços";
 
-                    String servico = obterNomeServico(produto);
+                    String servico = item.getServico() != null ? item.getServico().getNome() : obterNomeServico(produto);
 
                     double acumuladoCategoria = mapaCategorias.getOrDefault(categoria, 0.0);
                     mapaCategorias.put(categoria, acumuladoCategoria + subtotalItem);

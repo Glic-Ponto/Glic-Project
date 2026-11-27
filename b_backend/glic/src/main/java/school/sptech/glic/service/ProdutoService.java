@@ -52,6 +52,7 @@ public class ProdutoService {
     private void aplicar(ProdutoRequestDto dto, Produto produto) {
         produto.setNome(dto.getNome().trim());
         produto.setCategoria(dto.getCategoria().trim());
+        produto.setDescricao(normalizarOpcional(dto.getReferencia()));
         produto.setMarca(dto.getMarca().trim());
         produto.setFornecedor(normalizarOpcional(dto.getFornecedor()));
         produto.setQuantidadeEstoque(dto.getQuantidade());

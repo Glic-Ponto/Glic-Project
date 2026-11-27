@@ -11,6 +11,7 @@ public class ItemVendaRequestDto {
 
     @Schema(description = "Identificador do produto no front-end. Atualmente não é usado; o produto é localizado pelo nome", example = "1")
     private String produtoId;
+    private String servicoId;
 
     @Schema(description = "Nome do produto. Se não existir, é cadastrado automaticamente", example = "Película automotiva")
     @NotBlank(message = "O nome do item é obrigatório")
@@ -47,6 +48,8 @@ public class ItemVendaRequestDto {
     public void setProdutoId(String produtoId) {
         this.produtoId = produtoId;
     }
+    public String getServicoId() { return servicoId; }
+    public void setServicoId(String servicoId) { this.servicoId = servicoId; }
 
     public String getNome() {
         return nome;

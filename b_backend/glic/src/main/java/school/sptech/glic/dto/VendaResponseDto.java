@@ -26,6 +26,13 @@ public class    VendaResponseDto {
 
     @Schema(description = "Observação da venda", example = "Venda finalizada")
     private String observacao;
+    private String status;
+    private String cliente;
+    private String telefoneCliente;
+    private String veiculo;
+    private String placa;
+    private String tipoVeiculo;
+    private String areaAplicacao;
 
     @Schema(description = "Identificador do usuário que registrou a venda", example = "1")
     private Integer usuarioId;
@@ -46,6 +53,13 @@ public class    VendaResponseDto {
         this.desconto = venda.getDesconto();
         this.formaPagamento = venda.getFormaPagamento();
         this.observacao = venda.getObservacao();
+        this.status = venda.getStatus() == null ? "FINALIZADA" : venda.getStatus();
+        this.cliente = venda.getClienteNome();
+        this.telefoneCliente = venda.getClienteTelefone();
+        this.veiculo = venda.getVeiculo();
+        this.placa = venda.getPlacaVeiculo();
+        this.tipoVeiculo = venda.getTipoVeiculo();
+        this.areaAplicacao = venda.getAreaAplicacao();
         this.usuarioId = venda.getUsuario() != null ? venda.getUsuario().getIdUsuario() : null;
         this.usuarioNome = venda.getUsuario() != null ? venda.getUsuario().getNome() : null;
         this.itens = venda.getItens().stream().map(ItemVendaResponseDto::new).toList();
@@ -57,6 +71,13 @@ public class    VendaResponseDto {
     public Double getDesconto() { return desconto; }
     public String getFormaPagamento() { return formaPagamento; }
     public String getObservacao() { return observacao; }
+    public String getStatus() { return status; }
+    public String getCliente() { return cliente; }
+    public String getTelefoneCliente() { return telefoneCliente; }
+    public String getVeiculo() { return veiculo; }
+    public String getPlaca() { return placa; }
+    public String getTipoVeiculo() { return tipoVeiculo; }
+    public String getAreaAplicacao() { return areaAplicacao; }
     public Integer getUsuarioId() { return usuarioId; }
     public String getUsuarioNome() { return usuarioNome; }
     public List<ItemVendaResponseDto> getItens() { return itens; }

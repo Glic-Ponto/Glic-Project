@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { rotas } from "../../constants/rotas";
-import { statusVenda } from "../../constants/vendas";
 import { obterVenda } from "../../services/vendasService";
 import Alerta from "../../components/ui/Alerta/Alerta";
 import Botao from "../../components/ui/Botao/Botao";
@@ -25,10 +24,6 @@ export default function ComprovanteVendaPage() {
     setCarregando(true);
     obterVenda(id).then(resultado => {
       if (!ativo) return;
-      if (statusVenda(resultado) !== "finalizada") {
-        setErro("O comprovante está disponível somente para vendas finalizadas.");
-        return;
-      }
       if (!dadosComprovanteValidos(resultado)) {
         setErro("Os dados históricos desta venda estão incompletos. O comprovante não pode ser impresso com segurança.");
         return;
@@ -50,7 +45,7 @@ export default function ComprovanteVendaPage() {
   return <main className={`pagina-comprovante${pronta ? " pagina-comprovante--pronta" : ""}`}>
     <div className="pagina-comprovante__acoes" aria-label="Ações do comprovante">
       <Link className="pagina-comprovante__voltar" to={rotas.vendas} state={{ contextoVendas: location.state?.origemVendas }}><ArrowLeft size={17} aria-hidden="true" />Voltar para vendas</Link>
-      {pronta && <Botao onClick={imprimir}><Printer size={17} aria-hidden="true" />Imprimir comprovante</Botao>}
+      {pronta && <Botao onClick={imprimir}><Printer size={17} aria-hidden="true" />{venda.status === "orcamento" ? "Imprimir orçamento" : "Imprimir comprovante"}</Botao>}
     </div>
     {carregando && <p className="pagina-comprovante__estado" role="status">Carregando comprovante…</p>}
     {!carregando && erro && <div className="pagina-comprovante__erro"><Alerta variante="erro" titulo="Comprovante indisponível">{erro}</Alerta><Botao variante="terciario" onClick={() => setTentativa(valor => valor + 1)}>Tentar novamente</Botao></div>}

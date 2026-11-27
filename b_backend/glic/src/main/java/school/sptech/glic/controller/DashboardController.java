@@ -19,7 +19,7 @@ import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/dashboard")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173"}, allowCredentials = "true")
 @Tag(name = "Dashboard", description = "Endpoints de indicadores, gráficos e resumo financeiro do Dashboard")
 public class DashboardController {
 

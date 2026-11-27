@@ -19,6 +19,10 @@ public class ProdutoRequestDto {
     @Size(max = 100, message = "A categoria deve ter no máximo 100 caracteres")
     private String categoria;
 
+    @Schema(description = "ReferÃªncia comercial do produto", example = "PEL-001")
+    @Size(max = 100, message = "A referÃªncia deve ter no mÃ¡ximo 100 caracteres")
+    private String referencia;
+
     @Schema(description = "Marca do produto", example = "Universal")
     @NotBlank(message = "A marca é obrigatória")
     @Size(max = 80, message = "A marca deve ter no máximo 80 caracteres")
@@ -55,6 +59,8 @@ public class ProdutoRequestDto {
     public void setNome(String nome) { this.nome = nome; }
     public String getCategoria() { return categoria; }
     public void setCategoria(String categoria) { this.categoria = categoria; }
+    public String getReferencia() { return referencia; }
+    public void setReferencia(String referencia) { this.referencia = referencia; }
     public String getMarca() { return marca; }
     public void setMarca(String marca) { this.marca = marca; }
     public String getFornecedor() { return fornecedor; }

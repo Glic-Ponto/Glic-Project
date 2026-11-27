@@ -6,7 +6,7 @@
 .vendas__identificador { display: block; font-size: .75rem; color: var(--cor-texto-secundario); }
 .vendas__status { display: inline-block; font-size: .75rem; padding: 2px 6px; border: 1px solid #8a8a8a; border-radius: 4px; white-space: nowrap; }
 .vendas__status--finalizada { color: #21663f; border-color: #8bb99b; }
-.vendas__status--rascunho { color: #74500f; border-color: #c4ad7e; }
+.vendas__status--orcamento { color: #74500f; border-color: #c4ad7e; background: #fff8e9; }
 .vendas__acoes { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .vendas__retomar { color: var(--cor-primaria-escura); padding: 6px; }
 .vendas__comprovante { display: inline-flex; align-items: center; gap: var(--espaco-4); min-height: var(--altura-controle); padding: var(--espaco-controle-y) var(--espaco-8); border: 1px solid var(--cor-borda); border-radius: var(--raio-6); color: var(--cor-texto); font-weight: 600; text-decoration: none; }

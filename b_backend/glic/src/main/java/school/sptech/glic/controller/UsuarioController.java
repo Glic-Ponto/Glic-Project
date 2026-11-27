@@ -23,7 +23,7 @@ import school.sptech.glic.service.UsuarioService;
 
 @RestController
 @RequestMapping("/usuarios")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173"}, allowCredentials = "true")
 @Tag(name = "Usuários", description = "Endpoints de login, cadastro e perfil de usuários")
 public class UsuarioController {
 
@@ -41,8 +41,27 @@ public class UsuarioController {
             @ApiResponse(responseCode = "401", description = "E-mail ou senha incorretos"),
             @ApiResponse(responseCode = "403", description = "Conta inativa")
     })
-    public ResponseEntity<UsuarioResponseDto> login(@Valid @RequestBody UsuarioLoginRequestDto dto) {
-        return ResponseEntity.ok(usuarioService.autenticar(dto));
+    public ResponseEntity<UsuarioResponseDto> login(@Valid @RequestBody UsuarioLoginRequestDto dto, jakarta.servlet.http.HttpServletRequest request) {
+        UsuarioResponseDto usuario = usuarioService.autenticar(dto);
+        if (request.getSession(false) != null) request.changeSessionId();
+        request.getSession(true).setAttribute("usuarioId", usuario.getId());
+        return ResponseEntity.ok(usuario);
+    }
+
+    @org.springframework.web.bind.annotation.GetMapping("/sessao")
+    @Operation(summary = "Recuperar a sessÃ£o autenticada")
+    public ResponseEntity<UsuarioResponseDto> sessao(jakarta.servlet.http.HttpServletRequest request) {
+        jakarta.servlet.http.HttpSession session = request.getSession(false);
+        Object id = session == null ? null : session.getAttribute("usuarioId");
+        if (!(id instanceof Integer usuarioId)) return ResponseEntity.status(401).build();
+        return ResponseEntity.ok(usuarioService.buscarSessao(usuarioId));
+    }
+
+    @org.springframework.web.bind.annotation.PostMapping("/logout")
+    @Operation(summary = "Encerrar a sessÃ£o autenticada")
+    public ResponseEntity<Void> logout(jakarta.servlet.http.HttpServletRequest request) {
+        if (request.getSession(false) != null) request.getSession(false).invalidate();
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/cadastro")

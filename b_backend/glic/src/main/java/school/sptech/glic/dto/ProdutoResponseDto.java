@@ -12,6 +12,7 @@ public class ProdutoResponseDto {
     private String nome;
     @Schema(description = "Categoria do produto", example = "Multimídia")
     private String categoria;
+    private String referencia;
     @Schema(description = "Marca do produto", example = "Universal")
     private String marca;
     @Schema(description = "Fornecedor do produto", example = "Pioneer Distribuidora")
@@ -26,6 +27,7 @@ public class ProdutoResponseDto {
     private String unidade;
     @Schema(description = "Imagem do produto em base64 (data URL)", example = "data:image/png;base64,iVBORw0KGgo...")
     private String imagem;
+    private Boolean ativo;
 
     public ProdutoResponseDto() {
     }
@@ -34,6 +36,7 @@ public class ProdutoResponseDto {
         this.id = produto.getIdProduto();
         this.nome = produto.getNome();
         this.categoria = produto.getCategoria();
+        this.referencia = produto.getDescricao();
         this.marca = produto.getMarca();
         this.fornecedor = produto.getFornecedor();
         this.quantidade = produto.getQuantidadeEstoque();
@@ -41,11 +44,13 @@ public class ProdutoResponseDto {
         this.minimo = produto.getEstoqueMinimo();
         this.unidade = produto.getUnidade();
         this.imagem = produto.getImagem();
+        this.ativo = produto.getAtivo();
     }
 
     public Integer getId() { return id; }
     public String getNome() { return nome; }
     public String getCategoria() { return categoria; }
+    public String getReferencia() { return referencia; }
     public String getMarca() { return marca; }
     public String getFornecedor() { return fornecedor; }
     public Integer getQuantidade() { return quantidade; }
@@ -53,4 +58,5 @@ public class ProdutoResponseDto {
     public Integer getMinimo() { return minimo; }
     public String getUnidade() { return unidade; }
     public String getImagem() { return imagem; }
+    public Boolean getAtivo() { return ativo; }
 }

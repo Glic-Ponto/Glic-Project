@@ -3,6 +3,7 @@ package school.sptech.glic;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import school.sptech.glic.dto.DashboardResumoResponseDto;
 import school.sptech.glic.service.DashboardService;
 import school.sptech.glic.service.FinanceiroService;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
+@ActiveProfiles("demo")
 class GlicApplicationTests {
 
 	@Autowired

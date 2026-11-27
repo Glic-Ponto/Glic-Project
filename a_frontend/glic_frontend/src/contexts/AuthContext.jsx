@@ -1,56 +1,56 @@
-import { createContext, useContext, useMemo, useState } from "react";
-import { autenticar, atualizarSenha as atualizarSenhaServico, atualizarUsuario, criarSessao, registrarUsuario } from "../services/authService";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { autenticar, atualizarSenha as atualizarSenhaServico, atualizarUsuario, encerrarSessao, recuperarSessao, registrarUsuario } from "../services/authService";
 
 const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
-  // Sessão mock em memória: ao reiniciar/recarregar o app, começa na tela de login.
-  const [sessao, setSessao] = useState(null);
+  const [usuario, setUsuario] = useState(null);
+  const [estado, setEstado] = useState("verificando");
+  const [erroInicializacao, setErroInicializacao] = useState("");
 
-  function salvarSessao(novaSessao) {
-    setSessao(novaSessao);
-  }
+  const verificarSessao = useCallback(async () => {
+    setEstado("verificando");
+    setErroInicializacao("");
+    try {
+      const recuperado = await recuperarSessao();
+      setUsuario(recuperado);
+      setEstado(recuperado ? "autenticado" : "anonimo");
+    } catch {
+      setErroInicializacao("Não foi possível verificar a sessão. Confira sua conexão e tente novamente.");
+      setEstado("indisponivel");
+    }
+  }, []);
+
+  useEffect(() => { verificarSessao(); }, [verificarSessao]);
 
   async function entrar(email, senha) {
-    const usuario = await autenticar(email, senha);
-    salvarSessao(criarSessao(usuario));
-    return usuario;
+    const autenticado = await autenticar(email, senha);
+    setUsuario(autenticado);
+    setEstado("autenticado");
+    setErroInicializacao("");
+    return autenticado;
   }
 
-  async function trocarConta(email, senha) {
-    return entrar(email, senha);
-  }
-
-  async function cadastrar(dados) {
-    return registrarUsuario(dados);
-  }
+  async function trocarConta(email, senha) { return entrar(email, senha); }
+  async function cadastrar(dados) { return registrarUsuario(dados); }
 
   async function atualizarPerfil(alteracoes) {
-    if (!sessao?.usuario?.id) throw new Error("[texto a definir]");
-    const usuario = await atualizarUsuario(sessao.usuario.id, alteracoes);
-    salvarSessao({ ...sessao, usuario });
-    return usuario;
+    if (!usuario?.id) throw new Error("Sessão não encontrada.");
+    const atualizado = await atualizarUsuario(usuario.id, alteracoes);
+    setUsuario(atualizado);
+    return atualizado;
   }
 
   async function alterarSenha(senhaAtual, senhaNova) {
-    if (!sessao?.usuario?.id) throw new Error("[texto a definir]");
-    return atualizarSenhaServico(sessao.usuario.id, senhaAtual, senhaNova);
+    if (!usuario?.id) throw new Error("Sessão não encontrada.");
+    return atualizarSenhaServico(usuario.id, senhaAtual, senhaNova);
   }
 
-  function sair() {
-    setSessao(null);
+  async function sair() {
+    try { await encerrarSessao(); }
+    finally { setUsuario(null); setEstado("anonimo"); }
   }
 
-  const value = useMemo(() => ({
-    usuario: sessao?.usuario ?? null,
-    token: sessao?.token ?? null,
-    entrar,
-    trocarConta,
-    cadastrar,
-    atualizarPerfil,
-    alterarSenha,
-    sair
-  }), [sessao]);
-
+  const value = useMemo(() => ({ usuario, estado, erroInicializacao, verificarSessao, entrar, trocarConta, cadastrar, atualizarPerfil, alterarSenha, sair }), [usuario, estado, erroInicializacao, verificarSessao]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

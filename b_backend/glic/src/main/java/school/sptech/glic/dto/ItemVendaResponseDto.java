@@ -13,6 +13,11 @@ public class ItemVendaResponseDto {
 
     @Schema(description = "Nome do produto vendido", example = "Película automotiva")
     private String produtoNome;
+    private Integer servicoId;
+    private String servicoNome;
+    private String categoria;
+    private String tipoVeiculo;
+    private String area;
 
     @Schema(description = "Quantidade vendida", example = "2")
     private Integer quantidade;
@@ -32,7 +37,12 @@ public class ItemVendaResponseDto {
     public ItemVendaResponseDto(ItemVenda item) {
         this.id = item.getIdItemVenda();
         this.produtoId = item.getProduto() != null ? item.getProduto().getIdProduto() : null;
-        this.produtoNome = item.getProduto() != null ? item.getProduto().getNome() : null;
+        this.produtoNome = item.getProduto() != null ? item.getProduto().getNome() : item.getNomeItem();
+        this.servicoId = item.getServico() != null ? item.getServico().getIdServico() : null;
+        this.servicoNome = item.getServico() != null ? item.getServico().getNome() : null;
+        this.categoria = item.getCategoriaItem();
+        this.tipoVeiculo = item.getTipoVeiculo();
+        this.area = item.getAreaAplicacao();
         this.quantidade = item.getQuantidade();
         this.precoUnitario = item.getPrecoUnitario();
         this.desconto = item.getDesconto();
@@ -42,6 +52,11 @@ public class ItemVendaResponseDto {
     public Integer getId() { return id; }
     public Integer getProdutoId() { return produtoId; }
     public String getProdutoNome() { return produtoNome; }
+    public Integer getServicoId() { return servicoId; }
+    public String getServicoNome() { return servicoNome; }
+    public String getCategoria() { return categoria; }
+    public String getTipoVeiculo() { return tipoVeiculo; }
+    public String getArea() { return area; }
     public Integer getQuantidade() { return quantidade; }
     public Double getPrecoUnitario() { return precoUnitario; }
     public Double getDesconto() { return desconto; }
