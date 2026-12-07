@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Printer } from "lucide-react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { rotas } from "../../constants/rotas";
-import { statusVenda } from "../../constants/vendas";
 import { obterVenda } from "../../services/vendasService";
-import Alerta from "../../components/ui/Alerta/Alerta";
-import Botao from "../../components/ui/Botao/Botao";
-import ComprovanteVenda, { dadosComprovanteValidos } from "../../components/vendas/ComprovanteVenda";
+import DocumentoVenda, { documentoValido } from "../../components/vendas/DocumentoVenda";
+import { ehOrcamento } from "../../components/vendas/formatoVenda";
 import "./ComprovanteVendaPage.css";
 
 export default function ComprovanteVendaPage() {
@@ -16,7 +14,7 @@ export default function ComprovanteVendaPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [tentativa, setTentativa] = useState(0);
-  const pronta = Boolean(venda && dadosComprovanteValidos(venda));
+  const pronta = Boolean(venda);
 
   useEffect(() => {
     let ativo = true;
@@ -25,35 +23,30 @@ export default function ComprovanteVendaPage() {
     setCarregando(true);
     obterVenda(id).then(resultado => {
       if (!ativo) return;
-      if (statusVenda(resultado) !== "finalizada") {
-        setErro("O comprovante está disponível somente para vendas finalizadas.");
-        return;
-      }
-      if (!dadosComprovanteValidos(resultado)) {
-        setErro("Os dados históricos desta venda estão incompletos. O comprovante não pode ser impresso com segurança.");
+      if (!documentoValido(resultado)) {
+        setErro("Os dados desta venda estão incompletos. O documento não pode ser impresso com segurança.");
         return;
       }
       setVenda(resultado);
-    }).catch(erroConsulta => {
+    }).catch(falha => {
       if (!ativo) return;
-      setErro(erroConsulta.codigo === "VENDA_NAO_ENCONTRADA"
-        ? "Venda não encontrada. Ela pode não existir mais nesta sessão."
-        : "Não foi possível carregar o comprovante. Tente novamente.");
+      setErro(falha.codigo === "VENDA_NAO_ENCONTRADA"
+        ? "Venda não encontrada. Orçamentos e vendas só de serviços ficam salvos apenas no navegador em que foram criados."
+        : "Não foi possível conectar ao servidor para carregar a venda. Tente novamente.");
     }).finally(() => { if (ativo) setCarregando(false); });
     return () => { ativo = false; };
   }, [id, tentativa]);
 
-  function imprimir() {
-    if (pronta && !carregando) window.print();
-  }
-
-  return <main className={`pagina-comprovante${pronta ? " pagina-comprovante--pronta" : ""}`}>
-    <div className="pagina-comprovante__acoes" aria-label="Ações do comprovante">
-      <Link className="pagina-comprovante__voltar" to={rotas.vendas} state={{ contextoVendas: location.state?.origemVendas }}><ArrowLeft size={17} aria-hidden="true" />Voltar para vendas</Link>
-      {pronta && <Botao onClick={imprimir}><Printer size={17} aria-hidden="true" />Imprimir comprovante</Botao>}
+  return <main className={"vd pagina-comprovante" + (pronta ? " pagina-comprovante--pronta" : "")}>
+    <div className="pagina-comprovante__acoes" aria-label="Ações do documento">
+      <Link className="vd-botao vd-botao--contorno" to={rotas.vendas} state={{ contextoVendas: location.state?.origemVendas }}><ArrowLeft size={18} aria-hidden="true" />Voltar para vendas</Link>
+      {pronta && <button type="button" className="vd-botao vd-botao--primario" onClick={() => window.print()}><Printer size={18} aria-hidden="true" />{ehOrcamento(venda) ? "Imprimir orçamento" : "Imprimir comprovante"}</button>}
     </div>
-    {carregando && <p className="pagina-comprovante__estado" role="status">Carregando comprovante…</p>}
-    {!carregando && erro && <div className="pagina-comprovante__erro"><Alerta variante="erro" titulo="Comprovante indisponível">{erro}</Alerta><Botao variante="terciario" onClick={() => setTentativa(valor => valor + 1)}>Tentar novamente</Botao></div>}
-    {pronta && <ComprovanteVenda venda={venda} />}
+    {carregando && <p className="pagina-comprovante__estado" role="status">Carregando documento…</p>}
+    {!carregando && erro && <div className="pagina-comprovante__erro">
+      <p className="vd-aviso vd-aviso--erro" role="alert">{erro}</p>
+      <button type="button" className="vd-botao vd-botao--contorno" onClick={() => setTentativa(valor => valor + 1)}>Tentar novamente</button>
+    </div>}
+    {pronta && <div className="pagina-comprovante__folha"><DocumentoVenda venda={venda} /></div>}
   </main>;
 }

@@ -1,171 +1,371 @@
-import { vendasMock } from "../mocks/vendas";
-import { produtosMock, movimentacoesMock } from "../mocks/estoque";
+import { produtosMock } from "../mocks/estoque";
+import { movimentacoesMock } from "../mocks/estoque";
 import { receitasMock } from "../mocks/financeiro";
-import { atrasoMock, requisicao } from "./api";
+import { requisicao } from "./api";
 import { aplicarBaixaEstoque } from "./estoqueService";
 import { registrarReceitaVenda } from "./financeiroService";
-import { tiposServico, tiposVeiculo, areasAplicacao, statusVenda, formasPagamento, maximoParcelas, maximoSemJuros } from "../constants/vendas";
+import { formasPagamento, maximoParcelas, rotuloPagamento, statusVenda } from "../constants/vendas";
+import { calcularParcelas, moeda } from "../pages/NovaVenda/pagamento";
 
-const copiar = (valor) => structuredClone(valor);
-const centavos = (valor) => Math.round(valor * 100);
-const numeroValido = valor => typeof valor === "number" || (typeof valor === "string" && valor.trim() !== "") ? Number(valor) : NaN;
+/*
+ * Vendas
+ * - Vendas com produtos são gravadas no backend (POST /vendas) e listadas por GET /vendas.
+ * - O backend ainda não guarda cliente, veículo, serviços, observação nem o detalhe do pagamento.
+ *   Esses dados ficam como "complemento" no navegador (localStorage), ligados ao id do backend.
+ * - Serviços não são enviados ao backend. Uma venda só de serviços e os orçamentos ficam apenas
+ *   no navegador e aparecem na lista como "Somente neste navegador".
+ */
+
+const CHAVE_COMPLEMENTOS = "glic.vendas.complementos.v1";
+const CHAVE_LOCAIS = "glic.vendas.locais.v1";
+const PERFIS_VENDA = ["FUNCIONARIO", "GERENTE", "ADMIN"];
+
+const copiar = valor => structuredClone(valor);
+const centavos = valor => Math.round(Number(valor) * 100);
+const reais = valor => centavos(valor) / 100;
+const texto = (valor, limite = 80) => (typeof valor === "string" ? valor.trim().slice(0, limite) : "");
 const operacoes = new Map();
-const proximoId = () => "V-" + String(Math.max(0, ...vendasMock.map(v => Number(v.id?.replace(/^V-/, "")) || 0)) + 1).padStart(4, "0");
 
-function validarUsuario(usuario) {
-  if (!usuario?.id || !["FUNCIONARIO", "GERENTE", "ADMIN"].includes(usuario.perfil)) throw new Error("Somente funcionários e gestores podem registrar vendas.");
+function ler(chave, padrao) {
+  try {
+    const bruto = window.localStorage.getItem(chave);
+    return bruto ? JSON.parse(bruto) : padrao;
+  } catch {
+    return padrao;
+  }
 }
-// Serviço e veículo são digitados livremente na Nova venda (as listas servem de sugestão).
-const camposLivres = new Set(["servico", "tipoVeiculo"]);
-function configurar(valor = {}) {
-  const resultado = {};
-  for (const [chave, opcoes] of [["servico", tiposServico], ["tipoVeiculo", tiposVeiculo], ["area", areasAplicacao]]) {
-    const texto = typeof valor?.[chave] === "string" ? valor[chave].trim() : "";
-    resultado[chave] = texto;
-    if (!texto) continue;
-    if (camposLivres.has(chave) ? texto.length > 80 : !opcoes.includes(texto)) throw new Error("Configuração da venda inválida.");
+function gravar(chave, valor) {
+  try {
+    window.localStorage.setItem(chave, JSON.stringify(valor));
+    return true;
+  } catch {
+    return false;
+  }
+}
+const lerLocais = () => (Array.isArray(ler(CHAVE_LOCAIS, [])) ? ler(CHAVE_LOCAIS, []) : []);
+const lerComplementos = () => {
+  const dados = ler(CHAVE_COMPLEMENTOS, {});
+  return dados && typeof dados === "object" ? dados : {};
+};
+
+export const podeVender = usuario => PERFIS_VENDA.includes(usuario?.perfil);
+function validarUsuario(usuario) {
+  if (!usuario?.id || !podeVender(usuario)) throw new Error("Somente funcionários e gestores podem registrar vendas.");
+}
+
+function semAcento(valor) {
+  return String(valor || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+// Código exibido no catálogo, ex.: "PEL-001" (prefixo da categoria + número do produto).
+export function codigoProduto(produto) {
+  const prefixo = (semAcento(produto?.categoria).replace(/[^a-z]/gi, "").slice(0, 3) || "PRD").toUpperCase();
+  const numero = String(produto?.id ?? "").replace(/\D/g, "") || "0";
+  return prefixo + "-" + numero.padStart(3, "0").slice(-3);
+}
+
+const numeroPedido = id => "#" + String(id).padStart(4, "0");
+const idVendaServidor = id => "V-" + String(id).padStart(4, "0");
+const idServidorDeVenda = id => {
+  const numero = /^V-(\d+)$/.exec(id || "");
+  return numero ? Number(numero[1]) : null;
+};
+function proximoIdLocal(prefixo) {
+  const maior = lerLocais().reduce((max, v) => {
+    const casa = new RegExp("^" + prefixo + "-(\\d+)$").exec(v.id || "");
+    return casa ? Math.max(max, Number(casa[1])) : max;
+  }, 0);
+  return prefixo + "-" + String(maior + 1).padStart(4, "0");
+}
+
+// ---------- Normalização dos dados da tela ----------
+
+function normalizarCliente(cliente) {
+  const nome = texto(cliente?.nome);
+  const telefone = texto(cliente?.telefone, 20);
+  return nome || telefone ? { nome, telefone } : null;
+}
+function normalizarVeiculo(veiculo) {
+  const modelo = texto(veiculo?.modelo);
+  const ano = texto(veiculo?.ano, 4);
+  const cor = texto(veiculo?.cor, 30);
+  const placa = texto(veiculo?.placa, 8).toUpperCase();
+  return modelo || ano || cor || placa ? { modelo, ano, cor, placa } : null;
+}
+
+function normalizarItens(itens, { conferirEstoque }) {
+  if (!Array.isArray(itens) || !itens.length) throw new Error("Adicione ao menos um produto ou serviço.");
+  return itens.map((item, indice) => {
+    const quantidade = Number(item?.quantidade);
+    const preco = Number(item?.preco);
+    if (!Number.isSafeInteger(quantidade) || quantidade < 1 || quantidade > 999 || !Number.isFinite(preco) || preco < 0 || preco > 1e7) {
+      throw new Error("A venda contém quantidade ou preço inválido.");
+    }
+    const base = { id: texto(item.id, 60) || "item-" + indice, quantidade, preco: reais(preco), total: (centavos(preco) * quantidade) / 100 };
+    if (item.tipo === "servico") {
+      const nome = texto(item.nome);
+      if (!nome) throw new Error("Informe a descrição do serviço.");
+      return { ...base, tipo: "servico", nome, detalhe: texto(item.detalhe, 120), servico: item.servico ? { valor: texto(item.servico.valor, 30), tipoVeiculo: texto(item.servico.tipoVeiculo), area: texto(item.servico.area) } : null };
+    }
+    const produto = produtosMock.find(p => p.id === item?.produtoId);
+    if (!produto) throw new Error((item?.nome || "Um produto") + " não está mais disponível no estoque.");
+    if (conferirEstoque && centavos(produto.preco) !== centavos(preco)) throw new Error("O preço de " + produto.nome + " mudou. Remova e adicione o produto novamente.");
+    return { ...base, tipo: "produto", produtoId: produto.id, codigo: codigoProduto(produto), nome: produto.nome, categoria: produto.categoria, unidade: produto.unidade || "un.", detalhe: codigoProduto(produto) + (produto.marca ? " · " + produto.marca : "") };
+  });
+}
+
+function calcularTotais(itens, desconto) {
+  const subtotalCentavos = itens.reduce((soma, item) => soma + centavos(item.total), 0);
+  const numero = desconto === "" || desconto == null ? 0 : Number(desconto);
+  if (!Number.isFinite(numero) || numero < 0 || centavos(numero) > subtotalCentavos) throw new Error("Informe um desconto entre zero e o subtotal.");
+  const descontoCentavos = centavos(numero);
+  return { subtotal: subtotalCentavos / 100, desconto: descontoCentavos / 100, total: (subtotalCentavos - descontoCentavos) / 100 };
+}
+
+function prepararPagamento(pagamento, total) {
+  const forma = formasPagamento.find(f => f.valor === pagamento?.forma);
+  if (!forma) throw new Error("Selecione a forma de pagamento.");
+  if (!pagamento.confirmado) throw new Error("Confirme o recebimento do valor antes de concluir.");
+  const resultado = { forma: forma.valor, rotulo: forma.rotulo, parcelas: 1, comJuros: false, valorParcela: total, totalCobrado: total, recebido: total, troco: 0, codigo: forma.valor };
+  if (forma.valor === "CREDITO") {
+    const parcelas = Number(pagamento.parcelas);
+    if (!Number.isSafeInteger(parcelas) || parcelas < 1 || parcelas > maximoParcelas) throw new Error("Selecione de 1x a " + maximoParcelas + "x no crédito.");
+    const opcao = calcularParcelas(total)[parcelas - 1];
+    Object.assign(resultado, { parcelas, comJuros: opcao.comJuros, valorParcela: opcao.parcela, totalCobrado: opcao.totalPago, recebido: opcao.totalPago, codigo: "CREDITO " + parcelas + "X" });
+  }
+  if (forma.valor === "DINHEIRO") {
+    const recebido = Number(pagamento.recebido);
+    if (!Number.isFinite(recebido) || centavos(recebido) < centavos(total)) throw new Error("O valor recebido em dinheiro deve cobrir o total da venda.");
+    Object.assign(resultado, { recebido: reais(recebido), troco: (centavos(recebido) - centavos(total)) / 100 });
   }
   return resultado;
 }
-function prepararPagamento(pagamento) {
-  if (pagamento == null) return { pagamento: null, codigo: null };
-  const forma = formasPagamento.find(f => f.valor === pagamento.forma);
-  if (!forma) throw new Error("Selecione a forma de pagamento.");
-  if (forma.valor !== "CREDITO") return { pagamento: forma.rotulo, codigo: forma.valor };
-  const parcelas = Number(pagamento.parcelas);
-  if (!Number.isSafeInteger(parcelas) || parcelas < 1 || parcelas > maximoParcelas) throw new Error("Selecione de 1x a " + maximoParcelas + "x no crédito.");
-  return { pagamento: forma.rotulo + " " + parcelas + "x" + (parcelas > maximoSemJuros ? " (com juros)" : " (sem juros)"), codigo: forma.valor + " " + parcelas + "X" };
-}
-function dataDaVenda(valor, agora = new Date()) {
-  if (!valor) return agora;
-  const [ano, mes, dia] = String(valor).split("-").map(Number);
-  const data = new Date(ano, mes - 1, dia, agora.getHours(), agora.getMinutes(), agora.getSeconds());
-  if (!Number.isInteger(ano) || Number.isNaN(data.getTime()) || data.getDate() !== dia) throw new Error("Informe uma data de venda válida.");
-  if (data > agora) throw new Error("A data da venda não pode estar no futuro.");
-  return data;
-}
-const dataHoraLocal = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "T" + [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
-function preparar(itens, desconto, configuracao, rascunho) {
-  if (!Array.isArray(itens) || (!rascunho && !itens.length)) throw new Error("Adicione ao menos um item para finalizar a venda.");
-  const normalizados = itens.map((item, indice) => {
-    const produto = produtosMock.find(p => p.id === item?.produtoId);
-    const quantidade = numeroValido(item?.quantidade), preco = numeroValido(item?.preco);
-    if (!produto || !Number.isSafeInteger(quantidade) || quantidade < 1 || item.preco === "" || item.preco == null || !Number.isFinite(preco) || preco < 0 || !Number.isSafeInteger(centavos(preco) * quantidade)) {
-      throw new Error("A venda contém produto, quantidade ou preço inválido.");
-    }
-    if (centavos(preco) !== centavos(produto.preco)) throw new Error("Confira o preço atual de " + produto.nome + " antes de continuar.");
-    return { id: item.id || "item-" + indice, produtoId: produto.id, nome: produto.nome, categoria: produto.categoria, unidade: produto.unidade, quantidade, preco: centavos(preco) / 100, total: centavos(preco) * quantidade / 100, configuracao: configurar(item.configuracao) };
-  });
-  const subtotalCentavos = normalizados.reduce((s, item) => s + centavos(item.total), 0);
-  const numero = numeroValido(desconto);
-  if (!Number.isSafeInteger(subtotalCentavos) || desconto == null || desconto === "" || !Number.isFinite(numero) || numero < 0 || numero > subtotalCentavos / 100) throw new Error("Informe um desconto entre zero e o subtotal.");
-  const descontoCentavos = centavos(numero);
-  return { itens: normalizados, subtotal: subtotalCentavos / 100, desconto: descontoCentavos / 100, total: (subtotalCentavos - descontoCentavos) / 100, configuracao: configurar(configuracao) };
-}
-function encontrar(id, usuario) {
-  if (!id) return null;
-  const venda = vendasMock.find(v => v.id === id);
-  if (!venda) throw new Error("Rascunho não encontrado. Os dados mock são reiniciados ao recarregar a página.");
-  if (venda.usuarioId !== usuario.id) throw new Error("Este rascunho pertence a outro funcionário.");
-  return venda;
-}
-function chaveOperacao(operacaoId, usuario) {
-  if (typeof operacaoId !== "string" || !operacaoId.trim()) throw new Error("Identificador da operação ausente. Inicie uma nova venda.");
-  return usuario.id + ":" + operacaoId;
-}
-export async function listarVendas() {
-  await atrasoMock();
-  return copiar([...vendasMock].sort((a, b) => new Date(b.data) - new Date(a.data)));
-}
-export async function obterVenda(id) {
-  await atrasoMock();
-  const venda = vendasMock.find(item => item.id === id);
-  if (!venda) {
-    const erro = new Error("Venda não encontrada.");
-    erro.codigo = "VENDA_NAO_ENCONTRADA";
-    throw erro;
-  }
-  return copiar(venda);
-}
-export async function obterRascunho(id, usuario) {
-  validarUsuario(usuario);
-  await atrasoMock();
-  const venda = encontrar(id, usuario);
-  if (!venda || statusVenda(venda) !== "rascunho") throw new Error("Esta venda não é um rascunho disponível para edição.");
-  return copiar(venda);
-}
-export async function salvarRascunho(dados, usuario) {
-  validarUsuario(usuario);
-  const chave = chaveOperacao(dados.operacaoId, usuario);
-  await atrasoMock();
-  const existente = encontrar(dados.id, usuario) || vendasMock.find(v => v.operacaoId === dados.operacaoId && v.usuarioId === usuario.id);
-  if (operacoes.has(chave) || (existente && statusVenda(existente) !== "rascunho")) throw new Error("Esta venda já foi finalizada.");
-  const valores = preparar(dados.itens, dados.desconto, dados.configuracao, true);
-  const rascunho = { ...existente, ...valores, id: existente?.id || proximoId(), operacaoId: dados.operacaoId, status: "rascunho", data: new Date().toISOString(), usuarioId: usuario.id, usuarioNome: usuario.nome, cliente: existente?.cliente ?? null, veiculo: existente?.veiculo ?? null, pagamento: existente?.pagamento ?? null, dataVenda: dados.dataVenda ?? existente?.dataVenda ?? null, pagamentoSelecao: dados.pagamento ?? existente?.pagamentoSelecao ?? null };
-  if (existente) vendasMock[vendasMock.indexOf(existente)] = rascunho;
-  else vendasMock.push(rascunho);
-  return copiar(rascunho);
-}
-export async function registrarVenda(itens, usuario, desconto = 0, opcoes = {}) {
-  validarUsuario(usuario);
-  const chave = chaveOperacao(opcoes.operacaoId, usuario);
-  await atrasoMock();
-  if (operacoes.has(chave)) return copiar(operacoes.get(chave));
-  const existente = encontrar(opcoes.rascunhoId, usuario) || vendasMock.find(v => v.operacaoId === opcoes.operacaoId && v.usuarioId === usuario.id);
-  if (existente && statusVenda(existente) !== "rascunho") return copiar(existente);
-  const valores = preparar(itens, desconto, opcoes.configuracao, false);
-  const { pagamento, codigo: codigoPagamento } = prepararPagamento(opcoes.pagamento);
-  const data = dataDaVenda(opcoes.dataVenda);
-  const venda = { ...existente, ...valores, id: existente?.id || proximoId(), operacaoId: opcoes.operacaoId, status: "finalizada", data: data.toISOString(), usuarioId: usuario.id, usuarioNome: usuario.nome, cliente: existente?.cliente ?? null, veiculo: existente?.veiculo ?? null, pagamento: pagamento ?? existente?.pagamento ?? null, pagamentoSelecao: opcoes.pagamento ?? null, dataVenda: opcoes.dataVenda ?? null };
-  const quantidades = produtosMock.map(p => p.quantidade);
-  const movimentosAntes = movimentacoesMock.length, receitasAntes = receitasMock.length;
-  const indiceExistente = existente ? vendasMock.indexOf(existente) : -1;
-  try {
-    aplicarBaixaEstoque(venda.itens, venda.id);
-    registrarReceitaVenda(venda);
-    if (existente) vendasMock[indiceExistente] = venda;
-    else vendasMock.push(venda);
 
-    // Aguarda a API: se o backend recusar a venda, nada fica registrado localmente.
+export function textoPagamento(pagamento) {
+  if (!pagamento) return "Não informado";
+  if (typeof pagamento === "string") return pagamento;
+  if (pagamento.forma === "CREDITO") return "Crédito · " + pagamento.parcelas + "x de " + moeda(pagamento.valorParcela) + (pagamento.comJuros ? " (com juros)" : " sem juros");
+  if (pagamento.forma === "DINHEIRO") return "Dinheiro · recebido " + moeda(pagamento.recebido) + (pagamento.troco > 0 ? " · troco " + moeda(pagamento.troco) : "");
+  if (pagamento.forma === "PIX") return "Pix · Pagamento à vista";
+  if (pagamento.forma === "DEBITO") return "Débito · Pagamento à vista";
+  return pagamento.rotulo || "Não informado";
+}
+
+const dataHoraLocal = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "T" + [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+
+// ---------- Leitura ----------
+
+function vendaDoServidor(dto, complemento) {
+  const id = idVendaServidor(dto.id);
+  const itensServidor = (dto.itens || []).map((item, indice) => ({
+    id: "srv-" + (item.id ?? indice),
+    tipo: "produto",
+    produtoId: item.produtoId != null ? "p-" + String(item.produtoId).padStart(3, "0") : null,
+    nome: item.produtoNome || "Produto",
+    detalhe: "",
+    quantidade: Number(item.quantidade) || 0,
+    preco: Number(item.precoUnitario) || 0,
+    total: Number(item.subtotal) || (Number(item.precoUnitario) || 0) * (Number(item.quantidade) || 0)
+  }));
+  const base = {
+    id,
+    numero: numeroPedido(dto.id),
+    origem: "servidor",
+    status: "finalizada",
+    data: dto.data,
+    usuarioId: dto.usuarioId != null ? String(dto.usuarioId) : null,
+    usuarioNome: dto.usuarioNome || null,
+    cliente: null,
+    veiculo: null,
+    itens: itensServidor,
+    subtotal: reais(itensServidor.reduce((s, i) => s + i.total, 0)),
+    desconto: Number(dto.desconto) || 0,
+    total: Number(dto.valorTotal) || 0,
+    pagamento: rotuloPagamento(dto.formaPagamento),
+    observacao: dto.observacao || ""
+  };
+  // O complemento só vale se ainda corresponde a esta venda (o banco pode ter sido recriado).
+  const confere = complemento && centavos(complemento.valorServidor) === centavos(base.total) && complemento.quantidadeProdutos === itensServidor.length;
+  if (!confere) return base;
+  return { ...base, ...copiar(complemento.dados), id, numero: base.numero, origem: "servidor", status: "finalizada", data: base.data || complemento.dados.data };
+}
+
+async function buscarServidor() {
+  const resposta = await requisicao("/vendas");
+  return Array.isArray(resposta) ? resposta : [];
+}
+
+/** Lista vendas do backend + orçamentos e vendas locais. Nunca lança erro por falha do servidor. */
+export async function listarVendas() {
+  const locais = lerLocais();
+  const complementos = lerComplementos();
+  let servidor = [];
+  let servidorDisponivel = true;
+  try {
+    servidor = (await buscarServidor()).map(dto => vendaDoServidor(dto, complementos[dto.id]));
+  } catch {
+    servidorDisponivel = false;
+  }
+  const vendas = [...servidor, ...locais.map(copiar)].sort((a, b) => new Date(b.data) - new Date(a.data));
+  return { vendas, servidorDisponivel };
+}
+
+export async function obterVenda(id) {
+  const idServidor = idServidorDeVenda(id);
+  if (idServidor == null) {
+    const local = lerLocais().find(v => v.id === id);
+    if (local) return copiar(local);
+  } else {
+    let lista;
     try {
-      await requisicao("/vendas", {
+      lista = await buscarServidor();
+    } catch (erro) {
+      erro.codigo = "SERVIDOR_INDISPONIVEL";
+      throw erro;
+    }
+    const dto = lista.find(v => v.id === idServidor);
+    if (dto) return vendaDoServidor(dto, lerComplementos()[dto.id]);
+  }
+  const erro = new Error("Venda não encontrada.");
+  erro.codigo = "VENDA_NAO_ENCONTRADA";
+  throw erro;
+}
+
+/** Número provável do próximo pedido (exibição). */
+export async function proximoNumeroPedido() {
+  try {
+    const lista = await buscarServidor();
+    return numeroPedido(lista.reduce((max, v) => Math.max(max, Number(v.id) || 0), 0) + 1);
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Orçamentos ----------
+
+export async function obterOrcamento(id, usuario) {
+  validarUsuario(usuario);
+  const orcamento = lerLocais().find(v => v.id === id && statusVenda(v) === "orcamento");
+  if (!orcamento) throw new Error("Orçamento não encontrado neste navegador.");
+  return copiar(orcamento);
+}
+
+export async function salvarOrcamento(dados, usuario) {
+  validarUsuario(usuario);
+  const itens = normalizarItens(dados.itens, { conferirEstoque: false });
+  const totais = calcularTotais(itens, dados.desconto);
+  const locais = lerLocais();
+  const existente = dados.id ? locais.find(v => v.id === dados.id && statusVenda(v) === "orcamento") : null;
+  const orcamento = {
+    id: existente?.id || proximoIdLocal("ORC"),
+    numero: existente?.id || null,
+    origem: "local",
+    status: "orcamento",
+    data: new Date().toISOString(),
+    criadoEm: existente?.criadoEm || new Date().toISOString(),
+    usuarioId: usuario.id,
+    usuarioNome: usuario.nome,
+    cliente: normalizarCliente(dados.cliente),
+    veiculo: normalizarVeiculo(dados.veiculo),
+    itens,
+    ...totais,
+    pagamento: null,
+    observacao: texto(dados.observacao, 300)
+  };
+  orcamento.numero = orcamento.id;
+  const novos = existente ? locais.map(v => (v.id === existente.id ? orcamento : v)) : [...locais, orcamento];
+  if (!gravar(CHAVE_LOCAIS, novos)) throw new Error("Não foi possível salvar o orçamento neste navegador.");
+  return copiar(orcamento);
+}
+
+export async function excluirOrcamento(id, usuario) {
+  validarUsuario(usuario);
+  const locais = lerLocais();
+  if (!locais.some(v => v.id === id && statusVenda(v) === "orcamento")) throw new Error("Orçamento não encontrado.");
+  if (!gravar(CHAVE_LOCAIS, locais.filter(v => v.id !== id))) throw new Error("Não foi possível excluir o orçamento.");
+}
+
+// ---------- Registro da venda ----------
+
+/**
+ * Registra a venda.
+ * dados: { operacaoId, orcamentoId?, cliente, veiculo, itens, desconto, observacao, pagamento: { forma, parcelas, recebido, confirmado } }
+ * Itens de produto vão ao backend; serviços ficam no complemento local.
+ */
+export async function registrarVenda(dados, usuario) {
+  validarUsuario(usuario);
+  if (typeof dados?.operacaoId !== "string" || !dados.operacaoId) throw new Error("Identificador da operação ausente. Inicie uma nova venda.");
+  const chave = usuario.id + ":" + dados.operacaoId;
+  if (operacoes.has(chave)) return copiar(operacoes.get(chave));
+
+  const itens = normalizarItens(dados.itens, { conferirEstoque: true });
+  const totais = calcularTotais(itens, dados.desconto);
+  const pagamento = prepararPagamento(dados.pagamento, totais.total);
+  const agora = new Date();
+  const produtos = itens.filter(i => i.tipo === "produto");
+  const dadosVenda = {
+    status: "finalizada",
+    data: agora.toISOString(),
+    usuarioId: usuario.id,
+    usuarioNome: usuario.nome,
+    cliente: normalizarCliente(dados.cliente),
+    veiculo: normalizarVeiculo(dados.veiculo),
+    itens,
+    ...totais,
+    pagamento,
+    observacao: texto(dados.observacao, 300)
+  };
+
+  let venda;
+  if (!produtos.length) {
+    // Somente serviços: não vai ao backend (decisão do projeto) e fica neste navegador.
+    venda = { ...dadosVenda, id: proximoIdLocal("SRV"), origem: "local" };
+    venda.numero = venda.id;
+    if (!gravar(CHAVE_LOCAIS, [...lerLocais(), venda])) throw new Error("Não foi possível registrar a venda neste navegador.");
+  } else {
+    const subtotalProdutos = produtos.reduce((s, i) => s + centavos(i.total), 0) / 100;
+    const descontoServidor = Math.min(totais.desconto, subtotalProdutos);
+    const quantidades = produtosMock.map(p => p.quantidade);
+    const movimentosAntes = movimentacoesMock.length;
+    const receitasAntes = receitasMock.length;
+    let resposta;
+    try {
+      // Mantém o comportamento atual da sessão (movimentação de saída e receita em memória).
+      aplicarBaixaEstoque(produtos, dados.operacaoId);
+      resposta = await requisicao("/vendas", {
         method: "POST",
         body: JSON.stringify({
-          codigo: venda.id,
+          codigo: dados.operacaoId.slice(0, 36),
           status: "finalizada",
-          data: dataHoraLocal(data),
-          desconto: venda.desconto,
-          usuarioId: venda.usuarioId,
-          usuarioNome: venda.usuarioNome,
-          cliente: venda.cliente,
-          veiculo: venda.veiculo,
-          pagamento: codigoPagamento ?? venda.pagamento,
-          itens: venda.itens.map(i => ({
-            produtoId: i.produtoId,
-            nome: i.nome,
-            categoria: i.categoria,
-            servico: i.configuracao?.servico || "",
-            tipoVeiculo: i.configuracao?.tipoVeiculo || "",
-            area: i.configuracao?.area || "",
-            quantidade: i.quantidade,
-            preco: i.preco
-          }))
+          data: dataHoraLocal(agora),
+          desconto: descontoServidor,
+          usuarioId: String(usuario.id),
+          usuarioNome: usuario.nome,
+          cliente: dadosVenda.cliente?.nome || null,
+          veiculo: dadosVenda.veiculo ? [dadosVenda.veiculo.modelo, dadosVenda.veiculo.placa].filter(Boolean).join(" · ") : null,
+          pagamento: pagamento.codigo,
+          itens: produtos.map(i => ({ produtoId: i.produtoId, nome: i.nome, categoria: i.categoria, servico: "", tipoVeiculo: "", area: "", quantidade: i.quantidade, preco: i.preco }))
         })
       });
+      if (!resposta?.id) throw Object.assign(new Error("Resposta inválida do servidor."), { status: 500 });
     } catch (erroApi) {
-      const erro = new Error(erroApi.status ? "O servidor recusou a venda (HTTP " + erroApi.status + "). Nada foi registrado; revise os dados e tente novamente." : "Não foi possível conectar ao servidor. A venda não foi registrada; tente novamente.");
+      produtosMock.forEach((p, i) => { p.quantidade = quantidades[i]; });
+      movimentacoesMock.splice(movimentosAntes);
+      receitasMock.splice(receitasAntes);
+      const erro = new Error(erroApi.status
+        ? "O servidor recusou a venda (HTTP " + erroApi.status + "). Nada foi registrado; revise os dados e tente novamente."
+        : erroApi.message?.startsWith("Estoque insuficiente") ? erroApi.message
+        : "Não foi possível conectar ao servidor. A venda não foi registrada; tente novamente.");
       erro.causa = erroApi;
       throw erro;
     }
-
-    operacoes.set(chave, copiar(venda));
-    return copiar(venda);
-  } catch (erro) {
-    produtosMock.forEach((p, i) => { p.quantidade = quantidades[i]; });
-    movimentacoesMock.splice(movimentosAntes);
-    receitasMock.splice(receitasAntes);
-    if (existente) vendasMock[indiceExistente] = existente;
-    else { const indice = vendasMock.indexOf(venda); if (indice !== -1) vendasMock.splice(indice, 1); }
-    throw erro;
+    venda = { ...dadosVenda, id: idVendaServidor(resposta.id), numero: numeroPedido(resposta.id), origem: "servidor", data: dadosVenda.data };
+    const complementos = lerComplementos();
+    complementos[resposta.id] = { valorServidor: Number(resposta.valorTotal), quantidadeProdutos: (resposta.itens || []).length, dados: dadosVenda };
+    venda.complementoSalvo = gravar(CHAVE_COMPLEMENTOS, complementos);
+    try { registrarReceitaVenda(venda); } catch { /* receita em memória é apenas ilustrativa */ }
   }
+
+  if (dados.orcamentoId) gravar(CHAVE_LOCAIS, lerLocais().filter(v => v.id !== dados.orcamentoId));
+  operacoes.set(chave, copiar(venda));
+  return copiar(venda);
 }

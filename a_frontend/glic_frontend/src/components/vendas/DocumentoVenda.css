@@ -1,0 +1,36 @@
+.documento-venda { color: var(--cor-texto); overflow-wrap: anywhere; }
+.documento-venda__modal { padding: 24px 28px 28px; }
+.documento-venda__marca { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--cor-primaria); }
+.documento-venda__loja { font-size: 1.125rem; font-weight: 800; letter-spacing: .04em; }
+.documento-venda__ramo { margin-top: 2px; color: var(--cor-texto-secundario); font-size: .8125rem; }
+.documento-venda__fechar { margin: -6px -8px 0 0; }
+.documento-venda__titulo { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.documento-venda__titulo h2 { font-size: 1.25rem; font-weight: 600; }
+.documento-venda__titulo p { margin-top: 4px; color: var(--cor-texto-secundario); font-size: .875rem; }
+.documento-venda__pessoas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin: 20px 0; padding: 14px 16px; background: var(--cor-superficie); border: 1px solid #e5e5e3; border-radius: 8px; }
+.documento-venda__pessoas dt { color: #737373; font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.documento-venda__pessoas dd { display: grid; gap: 2px; margin: 6px 0 0; font-size: .875rem; }
+.documento-venda__pessoas dd span { color: var(--cor-texto-secundario); font-size: .8125rem; }
+.documento-venda__tabela { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.documento-venda__tabela th { padding: 0 0 8px; border-bottom: 1px solid #d6d6d3; color: #737373; font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-align: right; text-transform: uppercase; }
+.documento-venda__tabela td { padding: 10px 0; border-bottom: 1px solid #ececea; text-align: right; vertical-align: top; white-space: nowrap; }
+.documento-venda__tabela th:first-child, .documento-venda__tabela td:first-child { text-align: left; white-space: normal; }
+.documento-venda__tabela th:nth-child(2), .documento-venda__tabela td:nth-child(2) { width: 56px; text-align: center; }
+.documento-venda__tabela td:last-child { width: 110px; }
+.documento-venda__tabela strong { font-weight: 500; }
+.documento-venda__tabela small { display: block; margin-top: 2px; color: var(--cor-texto-secundario); font-size: .75rem; }
+.documento-venda__totais { display: grid; gap: 6px; margin: 14px 0 0 auto; max-width: 320px; font-size: .875rem; }
+.documento-venda__totais div { display: flex; justify-content: space-between; gap: 16px; }
+.documento-venda__totais dt { color: var(--cor-texto-secundario); }
+.documento-venda__totais dd { margin: 0; white-space: nowrap; }
+.documento-venda__total { margin-top: 6px; padding-top: 10px; border-top: 1px solid #d6d6d3; font-size: 1.0625rem; font-weight: 700; }
+.documento-venda__total dt { color: var(--cor-texto) !important; }
+.documento-venda__pagamento, .documento-venda__observacao { margin-top: 10px; color: var(--cor-texto-secundario); font-size: .8125rem; text-align: right; }
+.documento-venda__observacao { text-align: left; }
+.documento-venda__rodape { margin-top: 20px; padding-top: 12px; border-top: 1px dashed #c4c4c4; color: #737373; font-size: .75rem; text-align: center; }
+.documento-venda__acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+@media (max-width: 520px) {
+  .documento-venda__modal { padding: 18px 16px 20px; }
+  .documento-venda__pessoas { grid-template-columns: 1fr; }
+  .documento-venda__acoes .vd-botao { flex: 1 1 100%; }
+}
