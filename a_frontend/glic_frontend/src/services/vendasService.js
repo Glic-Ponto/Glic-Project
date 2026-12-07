@@ -86,10 +86,11 @@ function normalizarCliente(cliente) {
 }
 function normalizarVeiculo(veiculo) {
   const modelo = texto(veiculo?.modelo);
+  const tipo = texto(veiculo?.tipo, 40);
   const ano = texto(veiculo?.ano, 4);
   const cor = texto(veiculo?.cor, 30);
   const placa = texto(veiculo?.placa, 8).toUpperCase();
-  return modelo || ano || cor || placa ? { modelo, ano, cor, placa } : null;
+  return modelo || tipo || ano || cor || placa ? { modelo, tipo, ano, cor, placa } : null;
 }
 
 function normalizarItens(itens, { conferirEstoque }) {
@@ -124,18 +125,13 @@ function calcularTotais(itens, desconto) {
 function prepararPagamento(pagamento, total) {
   const forma = formasPagamento.find(f => f.valor === pagamento?.forma);
   if (!forma) throw new Error("Selecione a forma de pagamento.");
-  if (!pagamento.confirmado) throw new Error("Confirme o recebimento do valor antes de concluir.");
-  const resultado = { forma: forma.valor, rotulo: forma.rotulo, parcelas: 1, comJuros: false, valorParcela: total, totalCobrado: total, recebido: total, troco: 0, codigo: forma.valor };
+  const confirmado = pagamento.confirmado === true;
+  const resultado = { forma: forma.valor, rotulo: forma.rotulo, confirmado, parcelas: 1, comJuros: false, valorParcela: total, totalCobrado: total, codigo: forma.valor };
   if (forma.valor === "CREDITO") {
     const parcelas = Number(pagamento.parcelas);
     if (!Number.isSafeInteger(parcelas) || parcelas < 1 || parcelas > maximoParcelas) throw new Error("Selecione de 1x a " + maximoParcelas + "x no crédito.");
     const opcao = calcularParcelas(total)[parcelas - 1];
-    Object.assign(resultado, { parcelas, comJuros: opcao.comJuros, valorParcela: opcao.parcela, totalCobrado: opcao.totalPago, recebido: opcao.totalPago, codigo: "CREDITO " + parcelas + "X" });
-  }
-  if (forma.valor === "DINHEIRO") {
-    const recebido = Number(pagamento.recebido);
-    if (!Number.isFinite(recebido) || centavos(recebido) < centavos(total)) throw new Error("O valor recebido em dinheiro deve cobrir o total da venda.");
-    Object.assign(resultado, { recebido: reais(recebido), troco: (centavos(recebido) - centavos(total)) / 100 });
+    Object.assign(resultado, { parcelas, comJuros: opcao.comJuros, valorParcela: opcao.parcela, totalCobrado: opcao.totalPago, codigo: "CREDITO " + parcelas + "X" });
   }
   return resultado;
 }
@@ -143,8 +139,9 @@ function prepararPagamento(pagamento, total) {
 export function textoPagamento(pagamento) {
   if (!pagamento) return "Não informado";
   if (typeof pagamento === "string") return pagamento;
+  if (pagamento.confirmado === false) return (pagamento.forma === "CREDITO" ? "Crédito " + pagamento.parcelas + "x" : pagamento.rotulo || "Pagamento") + " · Aguardando pagamento";
   if (pagamento.forma === "CREDITO") return "Crédito · " + pagamento.parcelas + "x de " + moeda(pagamento.valorParcela) + (pagamento.comJuros ? " (com juros)" : " sem juros");
-  if (pagamento.forma === "DINHEIRO") return "Dinheiro · recebido " + moeda(pagamento.recebido) + (pagamento.troco > 0 ? " · troco " + moeda(pagamento.troco) : "");
+  if (pagamento.forma === "DINHEIRO") return "Dinheiro · Pagamento à vista";
   if (pagamento.forma === "PIX") return "Pix · Pagamento à vista";
   if (pagamento.forma === "DEBITO") return "Débito · Pagamento à vista";
   return pagamento.rotulo || "Não informado";
@@ -288,7 +285,7 @@ export async function excluirOrcamento(id, usuario) {
 
 /**
  * Registra a venda.
- * dados: { operacaoId, orcamentoId?, cliente, veiculo, itens, desconto, observacao, pagamento: { forma, parcelas, recebido, confirmado } }
+ * dados: { operacaoId, orcamentoId?, cliente, veiculo, itens, desconto, observacao, pagamento: { forma, parcelas, confirmado } }
  * Itens de produto vão ao backend; serviços ficam no complemento local.
  */
 export async function registrarVenda(dados, usuario) {
@@ -362,10 +359,47 @@ export async function registrarVenda(dados, usuario) {
     const complementos = lerComplementos();
     complementos[resposta.id] = { valorServidor: Number(resposta.valorTotal), quantidadeProdutos: (resposta.itens || []).length, dados: dadosVenda };
     venda.complementoSalvo = gravar(CHAVE_COMPLEMENTOS, complementos);
-    try { registrarReceitaVenda(venda); } catch { /* receita em memória é apenas ilustrativa */ }
+    // A receita só entra quando o pagamento foi confirmado.
+    if (pagamento.confirmado) {
+      try { registrarReceitaVenda(venda); } catch { /* receita em memória é apenas ilustrativa */ }
+    }
   }
 
   if (dados.orcamentoId) gravar(CHAVE_LOCAIS, lerLocais().filter(v => v.id !== dados.orcamentoId));
   operacoes.set(chave, copiar(venda));
+  return copiar(venda);
+}
+
+// ---------- Pagamento posterior ----------
+
+/**
+ * Marca como paga uma venda registrada como "Aguardando pagamento".
+ * O backend não guarda o status do pagamento: ele fica no complemento (ou no registro local) deste navegador.
+ */
+export async function registrarPagamento(id, usuario) {
+  validarUsuario(usuario);
+  const idServidor = idServidorDeVenda(id);
+  let atual;
+  let salvar;
+  if (idServidor == null) {
+    const locais = lerLocais();
+    atual = locais.find(v => v.id === id);
+    salvar = venda => gravar(CHAVE_LOCAIS, locais.map(v => (v.id === id ? venda : v)));
+  } else {
+    const complementos = lerComplementos();
+    const complemento = complementos[idServidor];
+    atual = complemento ? { ...complemento.dados, id } : null;
+    salvar = venda => {
+      const { id: _id, ...dados } = venda;
+      complementos[idServidor] = { ...complemento, dados };
+      return gravar(CHAVE_COMPLEMENTOS, complementos);
+    };
+  }
+  if (!atual || statusVenda(atual) !== "aguardando_pagamento") throw new Error("Esta venda não está aguardando pagamento neste navegador.");
+
+  const pagamento = { ...atual.pagamento, confirmado: true, pagoEm: new Date().toISOString() };
+  const venda = { ...atual, pagamento };
+  if (!salvar(venda)) throw new Error("Não foi possível registrar o pagamento neste navegador.");
+  try { registrarReceitaVenda(venda); } catch { /* receita em memória é apenas ilustrativa */ }
   return copiar(venda);
 }

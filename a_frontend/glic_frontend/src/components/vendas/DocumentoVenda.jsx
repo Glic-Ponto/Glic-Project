@@ -3,6 +3,7 @@ import { Printer, X } from "lucide-react";
 import ModalVenda from "./ModalVenda";
 import "./VendasUi.css";
 import { rotas } from "../../constants/rotas";
+import { classeStatus, rotuloStatus } from "../../constants/vendas";
 import { dataCurta, ehOrcamento, formaCurta, moeda, nomeCliente, pagamentoDaVenda, textoVeiculo } from "./formatoVenda";
 import "./DocumentoVenda.css";
 
@@ -18,6 +19,7 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
   const telefone = typeof venda.cliente === "object" ? venda.cliente?.telefone : "";
   const pagamento = typeof venda.pagamento === "object" && venda.pagamento ? venda.pagamento : null;
   const desconto = Number(venda.desconto) || 0;
+  const pago = !orcamento && pagamento?.confirmado !== false;
   const subtotal = Number.isFinite(Number(venda.subtotal)) ? Number(venda.subtotal) : Number(venda.total) + desconto;
 
   return <article className="documento-venda" aria-labelledby={rotuloId}>
@@ -26,7 +28,7 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
         <p className="documento-venda__loja">OFICINA D SOM</p>
         <p className="documento-venda__ramo">Acessórios e serviços automotivos</p>
       </div>
-      {onFechar && <button type="button" className="vd-icone-botao documento-venda__fechar" aria-label={orcamento ? "Fechar orçamento" : "Fechar comprovante"} onClick={onFechar}><X size={20} aria-hidden="true" /></button>}
+      {onFechar && <button type="button" className="vd-icone-botao documento-venda__fechar" aria-label="Fechar" onClick={onFechar}><X size={20} aria-hidden="true" /></button>}
     </header>
 
     <div className="documento-venda__titulo">
@@ -34,7 +36,7 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
         <h2 id={rotuloId}>{orcamento ? "Orçamento da venda" : "Comprovante de venda"}</h2>
         <p>{orcamento ? "Orçamento " : "Pedido "}{venda.numero || venda.id} · {dataCurta(venda.data)}</p>
       </div>
-      <span className={"vd-selo " + (orcamento ? "vd-selo--alerta" : "vd-selo--sucesso")}>{orcamento ? "Aguardando aprovação" : "Pagamento confirmado"}</span>
+      <span className={"vd-selo " + classeStatus(venda)}>{rotuloStatus(venda)}</span>
     </div>
 
     <dl className="documento-venda__pessoas">
@@ -61,7 +63,7 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
     <dl className="documento-venda__totais">
       <div><dt>Subtotal</dt><dd>{moeda(subtotal)}</dd></div>
       {desconto > 0 && <div><dt>Desconto</dt><dd className="vd-desconto">− {moeda(desconto)}</dd></div>}
-      <div className="documento-venda__total"><dt>{orcamento ? "Total do orçamento" : "Total pago · " + formaCurta(venda)}</dt><dd>{moeda(venda.total)}</dd></div>
+      <div className="documento-venda__total"><dt>{orcamento ? "Total do orçamento" : (pago ? "Total pago · " : "Total a receber · ") + formaCurta(venda)}</dt><dd>{moeda(venda.total)}</dd></div>
     </dl>
     {!orcamento && <p className="documento-venda__pagamento">{pagamentoDaVenda(venda)}{pagamento?.comJuros && " · total no cartão " + moeda(pagamento.totalCobrado)}</p>}
     {venda.observacao && <p className="documento-venda__observacao"><strong>Observação:</strong> {venda.observacao}</p>}
@@ -75,13 +77,12 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
 
 /** Modal com o documento e as ações (imprimir / fechar). */
 export function ModalDocumento({ venda, onFechar, rotuloFechar, estadoImpressao, semImprimir = false }) {
-  const orcamento = ehOrcamento(venda);
   return <ModalVenda rotuloId="documento-venda-modal" largura={600} onFechar={onFechar}>
     <div className="documento-venda__modal">
       <DocumentoVenda venda={venda} onFechar={onFechar} rotuloId="documento-venda-modal" />
       <div className="documento-venda__acoes">
         {!semImprimir && <Link className="vd-botao vd-botao--contorno" to={rotas.comprovanteVenda(venda.id)} state={estadoImpressao}><Printer size={18} aria-hidden="true" />Imprimir</Link>}
-        <button type="button" className="vd-botao vd-botao--escuro" data-autofoco onClick={onFechar}>{rotuloFechar || (orcamento ? "Fechar orçamento" : "Fechar comprovante")}</button>
+        <button type="button" className="vd-botao vd-botao--escuro" data-autofoco onClick={onFechar}>{rotuloFechar || "Voltar"}</button>
       </div>
     </div>
   </ModalVenda>;

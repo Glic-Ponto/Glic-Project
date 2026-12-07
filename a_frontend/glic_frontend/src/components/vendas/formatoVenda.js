@@ -10,7 +10,7 @@ export const nomeCliente = venda => (typeof venda?.cliente === "string" ? venda.
 export function textoVeiculo(veiculo, { comPlaca = true } = {}) {
   if (!veiculo) return "";
   if (typeof veiculo === "string") return veiculo;
-  return [veiculo.modelo, veiculo.ano, veiculo.cor, comPlaca ? veiculo.placa : ""].filter(Boolean).join(" · ");
+  return [veiculo.modelo, veiculo.tipo, veiculo.ano, veiculo.cor, comPlaca ? veiculo.placa : ""].filter(Boolean).join(" · ");
 }
 export const pagamentoDaVenda = venda => textoPagamento(venda?.pagamento);
 export const formaCurta = venda => (typeof venda?.pagamento === "string" ? venda.pagamento : venda?.pagamento?.rotulo) || "—";

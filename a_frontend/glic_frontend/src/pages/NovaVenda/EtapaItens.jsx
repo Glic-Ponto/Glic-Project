@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Car, Check, CircleCheck, Minus, Pencil, Plus, Search, SlidersHorizontal, StickyNote, Trash2, User } from "lucide-react";
+import { ArrowRight, Car, Check, Minus, Pencil, Plus, Search, SlidersHorizontal, StickyNote, Trash2, User, Wrench } from "lucide-react";
 import { codigoProduto, salvarOrcamento } from "../../services/vendasService";
-import { precoServico, servicosInstalacao, tiposVeiculo } from "../../constants/vendas";
-import ModalVenda from "../../components/vendas/ModalVenda";
 import { moeda } from "./pagamento";
 import { IconeProduto, centavos, iconesServico, lerValor, normalizar, novoId } from "./utilitarios";
 import ModalCliente from "./ModalCliente";
@@ -60,36 +58,38 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
   }
   const remover = item => { limparMensagem(); atualizar({ itens: itens.filter(i => i.id !== item.id) }); };
 
-  // ----- Serviço de instalação -----
-  const servico = estado.servico;
-  const definicao = servicosInstalacao.find(s => s.valor === servico?.valor);
-  const precoAtual = servico ? precoServico(servico.valor, servico.tipoVeiculo) : null;
-  const detalheServico = servico ? [servico.tipoVeiculo, servico.area].filter(Boolean).join(" · ") : "";
-  const servicoNaVenda = servico && itens.some(i => i.tipo === "servico" && i.servico?.valor === servico.valor && i.servico?.tipoVeiculo === servico.tipoVeiculo && i.servico?.area === servico.area);
-
-  function escolherServico(valor) {
+  // ----- Serviço (digitado pelo vendedor) -----
+  const servico = { nome: "", area: "", preco: "", ...estado.servico };
+  const [tentouServico, setTentouServico] = useState(false);
+  const precoServico = lerValor(servico.preco);
+  const nomeServicoValido = servico.nome.trim().length >= 2;
+  const precoServicoValido = servico.preco.trim() !== "" && Number.isFinite(precoServico) && precoServico > 0 && precoServico <= 100000;
+  const mudarServico = campo => evento => {
     limparMensagem();
-    const def = servicosInstalacao.find(s => s.valor === valor);
-    atualizar({ servico: { valor, tipoVeiculo: servico?.tipoVeiculo || tiposVeiculo[0].valor, area: def.areas[0] } });
-  }
-  function adicionarServico() {
-    if (!servico || precoAtual == null || servicoNaVenda) return;
+    const valor = campo === "preco" ? evento.target.value.replace(/[^\d.,]/g, "") : evento.target.value;
+    atualizar(atual => ({ servico: { nome: "", area: "", preco: "", ...atual.servico, [campo]: valor } }));
+  };
+  function adicionarServico(evento) {
+    evento.preventDefault();
+    setTentouServico(true);
+    if (!nomeServicoValido || !precoServicoValido) return;
     limparMensagem();
-    atualizar({ itens: [...itens, { id: novoId(), tipo: "servico", nome: definicao.nome, detalhe: detalheServico, quantidade: 1, preco: precoAtual, servico: { ...servico } }] });
+    const area = servico.area.trim();
+    atualizar({
+      itens: [...itens, { id: novoId(), tipo: "servico", nome: servico.nome.trim(), detalhe: area, quantidade: 1, preco: centavos(precoServico) / 100, servico: { valor: "", tipoVeiculo: estado.veiculo.tipo?.trim() || "", area } }],
+      servico: null
+    });
+    setTentouServico(false);
   }
 
-  // ----- Avulso / observação / orçamento -----
-  function adicionarAvulso({ nome, preco }) {
-    atualizar({ itens: [...itens, { id: novoId(), tipo: "servico", nome, detalhe: "Serviço avulso", quantidade: 1, preco, servico: null }] });
-    setModal(null);
-  }
+  // ----- Orçamento -----
   async function salvar() {
     if (salvando) return;
     setSalvando(true); limparMensagem();
     try {
       const orcamento = await salvarOrcamento({ id: estado.orcamentoId, cliente: estado.cliente, veiculo: estado.veiculo, itens, desconto: totais.desconto, observacao: estado.observacao }, usuario);
       atualizar({ orcamentoId: orcamento.id });
-      setMensagem({ tipo: "sucesso", texto: "Orçamento " + orcamento.id + " salvo. Ele aparece em Vendas como “Aguardando aprovação”." });
+      setMensagem({ tipo: "sucesso", texto: "Orçamento " + orcamento.id + " salvo. Ele aparece em Vendas como “Orçamento”." });
     } catch (erro) {
       setMensagem({ tipo: "erro", texto: erro.message });
     } finally {
@@ -101,7 +101,7 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
   const cliente = estado.cliente;
   const veiculo = estado.veiculo;
   const temCliente = Boolean(cliente.nome || cliente.telefone);
-  const temVeiculo = Boolean(veiculo.modelo || veiculo.placa || veiculo.ano || veiculo.cor);
+  const temVeiculo = Boolean(veiculo.modelo || veiculo.tipo || veiculo.placa || veiculo.ano || veiculo.cor);
   const pendencia = !itens.length ? "Adicione produtos ou serviços para continuar." : !descontoValido ? "O desconto deve ficar entre zero e o subtotal." : "";
 
   return <div className="nv-grade">
@@ -116,8 +116,8 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
         <div className="nv-cliente__bloco">
           <span className="nv-cliente__rotulo"><Car size={16} aria-hidden="true" />Veículo</span>
           {temVeiculo ? <><strong className="nv-cliente__nome">{veiculo.modelo || "Modelo não informado"}</strong>
-            <span className="nv-cliente__extra">{[veiculo.ano, veiculo.cor].filter(Boolean).join(" · ") || "Ano e cor não informados"}{veiculo.placa && <span className="nv-placa">{veiculo.placa}</span>}</span></>
-            : <><strong className="nv-cliente__nome nv-cliente__nome--vazio">Veículo não informado</strong><span className="nv-cliente__extra">Modelo, ano, cor e placa</span></>}
+            <span className="nv-cliente__extra">{[veiculo.tipo, veiculo.ano, veiculo.cor].filter(Boolean).join(" · ") || "Tipo, ano e cor não informados"}{veiculo.placa && <span className="nv-placa">{veiculo.placa}</span>}</span></>
+            : <><strong className="nv-cliente__nome nv-cliente__nome--vazio">Veículo não informado</strong><span className="nv-cliente__extra">Modelo, tipo, ano, cor e placa</span></>}
         </div>
         <div className="nv-cliente__lado">
           <button type="button" className="vd-botao vd-botao--contorno vd-botao--pequeno" onClick={() => setModal("cliente")}><Pencil size={16} aria-hidden="true" />{temCliente || temVeiculo ? "Alterar" : "Informar"}</button>
@@ -126,46 +126,33 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
       </section>
 
       {/* Configure o serviço */}
-      <section className="vd-cartao nv-secao" aria-labelledby="nv-servico-titulo">
+      <form className="vd-cartao nv-secao" aria-labelledby="nv-servico-titulo" onSubmit={adicionarServico} noValidate>
         <div className="nv-secao__topo">
           <h3 id="nv-servico-titulo">Configure o serviço</h3>
           <p>Instalação vinculada ao veículo do cliente</p>
         </div>
-        <div className="nv-servicos" role="radiogroup" aria-labelledby="nv-servico-titulo">
-          {servicosInstalacao.map(opcao => {
-            const Icone = iconesServico[opcao.valor];
-            const ativo = servico?.valor === opcao.valor;
-            return <label key={opcao.valor} className={"nv-servico" + (ativo ? " nv-servico--ativo" : "")}>
-              <input type="radio" name="nv-servico" className="vd-sr" value={opcao.valor} checked={ativo} onChange={() => escolherServico(opcao.valor)} />
-              <Icone size={22} aria-hidden="true" />
-              <span><strong>{opcao.rotulo}</strong><small>{opcao.descricao}</small></span>
-              {ativo && <CircleCheck className="nv-servico__marca" size={20} aria-hidden="true" />}
-            </label>;
-          })}
-        </div>
         <div className="nv-linha-2">
-          <label className="vd-campo">
-            <span>Tipo de veículo</span>
-            <select className="vd-entrada" value={servico?.tipoVeiculo || ""} disabled={!servico} onChange={e => atualizar({ servico: { ...servico, tipoVeiculo: e.target.value } })}>
-              {!servico && <option value="">Escolha um serviço</option>}
-              {tiposVeiculo.map(t => <option key={t.valor} value={t.valor}>{t.valor}</option>)}
-            </select>
+          <label className="vd-campo nv-campo--largo">
+            <span>Serviço</span>
+            <input className="vd-entrada" maxLength={80} value={servico.nome} placeholder="Ex.: Instalação de insulfilm" aria-invalid={tentouServico && !nomeServicoValido || undefined} onChange={mudarServico("nome")} />
+            {tentouServico && !nomeServicoValido && <span className="vd-erro-campo">Informe o serviço.</span>}
           </label>
           <label className="vd-campo">
             <span>Área de aplicação</span>
-            <select className="vd-entrada" value={servico?.area || ""} disabled={!servico} onChange={e => atualizar({ servico: { ...servico, area: e.target.value } })}>
-              {!servico && <option value="">Escolha um serviço</option>}
-              {(definicao?.areas || []).map(a => <option key={a} value={a}>{a}</option>)}
-            </select>
+            <input className="vd-entrada" maxLength={60} value={servico.area} placeholder="Ex.: Vidros laterais + traseiro" onChange={mudarServico("area")} />
+          </label>
+          <label className="vd-campo">
+            <span>Preço</span>
+            <span className="vd-entrada-moeda" aria-invalid={tentouServico && !precoServicoValido || undefined}><span>R$</span>
+              <input inputMode="decimal" autoComplete="off" placeholder="0,00" value={servico.preco} onChange={mudarServico("preco")} /></span>
+            {tentouServico && !precoServicoValido && <span className="vd-erro-campo">Informe um valor maior que zero.</span>}
           </label>
         </div>
         <div className="nv-servico-resumo">
-          <span>{servico ? definicao.nome + " · " + moeda(precoAtual) : "Selecione um serviço para ver o valor da instalação."}</span>
-          {servico && (servicoNaVenda
-            ? <span className="nv-servico-resumo__ok"><Check size={16} aria-hidden="true" />Adicionada à venda</span>
-            : <button type="button" className="vd-botao vd-botao--contorno vd-botao--pequeno" onClick={adicionarServico}><Plus size={16} aria-hidden="true" />Adicionar à venda</button>)}
+          <span>{nomeServicoValido && precoServicoValido ? servico.nome.trim() + " · " + moeda(precoServico) : "Preencha o serviço e o preço para adicionar à venda."}</span>
+          <button type="submit" className="vd-botao vd-botao--contorno vd-botao--pequeno"><Plus size={16} aria-hidden="true" />Adicionar à venda</button>
         </div>
-      </section>
+      </form>
 
       {/* Produtos */}
       <section className="vd-cartao nv-secao" aria-labelledby="nv-produtos-titulo">
@@ -226,7 +213,7 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
       {itens.length ? <ul className="nv-itens">
         {itens.map(item => {
           const produto = item.tipo === "produto" ? produtos.find(p => p.id === item.produtoId) : null;
-          const Icone = item.tipo === "servico" ? (iconesServico[item.servico?.valor] || Plus) : null;
+          const Icone = item.tipo === "servico" ? (iconesServico[item.servico?.valor] || Wrench) : null;
           return <li key={item.id} className="nv-item">
             <span className="nv-item__icone">{Icone ? <Icone size={18} aria-hidden="true" /> : <IconeProduto produto={produto || item} tamanho={18} />}</span>
             <div className="nv-item__corpo">
@@ -246,9 +233,8 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
             </div>
           </li>;
         })}
-      </ul> : <p className="nv-resumo__vazio">Nenhum item ainda. Escolha produtos do catálogo ou configure um serviço.</p>}
+      </ul> : <p className="nv-resumo__vazio">Nenhum item ainda. Escolha produtos do catálogo ou adicione um serviço.</p>}
 
-      <button type="button" className="vd-botao vd-botao--contorno vd-botao--bloco" onClick={() => setModal("avulso")}><Plus size={18} aria-hidden="true" />Adicionar serviço avulso</button>
       {mostrarObservacao ? <label className="vd-campo nv-observacao">
         <span>Observação do pedido</span>
         <textarea className="vd-entrada" maxLength={300} rows={3} autoFocus={!estado.observacao} value={estado.observacao} placeholder="Ex.: cliente volta às 15h para retirar." onChange={e => atualizar({ observacao: e.target.value })} />
@@ -276,38 +262,6 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
     </aside>
 
     {modal === "cliente" && <ModalCliente cliente={cliente} veiculo={veiculo} onFechar={() => setModal(null)} onSalvar={dados => { atualizar(dados); setModal(null); }} />}
-    {modal === "avulso" && <ModalAvulso onFechar={() => setModal(null)} onSalvar={adicionarAvulso} />}
   </div>;
 }
 
-function ModalAvulso({ onFechar, onSalvar }) {
-  const [nome, setNome] = useState("");
-  const [valor, setValor] = useState("");
-  const [tentou, setTentou] = useState(false);
-  const preco = lerValor(valor);
-  const nomeValido = nome.trim().length >= 3;
-  const precoValido = valor.trim() !== "" && Number.isFinite(preco) && preco > 0 && preco <= 100000;
-  function enviar(evento) {
-    evento.preventDefault();
-    setTentou(true);
-    if (nomeValido && precoValido) onSalvar({ nome: nome.trim(), preco: centavos(preco) / 100 });
-  }
-  return <ModalVenda titulo="Adicionar serviço avulso" descricao="Use para serviços fora do catálogo, como mão de obra extra." onFechar={onFechar}>
-    <form className="vd-modal__grade" onSubmit={enviar} noValidate>
-      <label className="vd-campo vd-campo--largo">
-        <span>Descrição do serviço</span>
-        <input className="vd-entrada" maxLength={80} value={nome} aria-invalid={tentou && !nomeValido || undefined} placeholder="Ex.: Regulagem de faróis" onChange={e => setNome(e.target.value)} />
-        {tentou && !nomeValido && <span className="vd-erro-campo">Informe ao menos 3 caracteres.</span>}
-      </label>
-      <label className="vd-campo vd-campo--largo">
-        <span>Valor (R$)</span>
-        <input className="vd-entrada" inputMode="decimal" value={valor} aria-invalid={tentou && !precoValido || undefined} placeholder="0,00" onChange={e => setValor(e.target.value.replace(/[^\d.,]/g, ""))} />
-        {tentou && !precoValido && <span className="vd-erro-campo">Informe um valor maior que zero.</span>}
-      </label>
-      <div className="vd-modal__acoes vd-campo--largo">
-        <button type="button" className="vd-botao vd-botao--contorno" onClick={onFechar}>Cancelar</button>
-        <button type="submit" className="vd-botao vd-botao--escuro">Adicionar à venda</button>
-      </div>
-    </form>
-  </ModalVenda>;
-}

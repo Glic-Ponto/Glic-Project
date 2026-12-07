@@ -11,7 +11,7 @@ const mascaraTelefone = valor => {
 const anoAtual = new Date().getFullYear();
 
 export default function ModalCliente({ cliente, veiculo, onFechar, onSalvar }) {
-  const [dados, setDados] = useState({ ...cliente, ...veiculo });
+  const [dados, setDados] = useState({ tipo: "", ...cliente, ...veiculo });
   const [tentou, setTentou] = useState(false);
   const campo = chave => evento => setDados(atual => ({ ...atual, [chave]: evento.target.value }));
   const telefoneValido = !dados.telefone || dados.telefone.replace(/\D/g, "").length >= 10;
@@ -24,7 +24,7 @@ export default function ModalCliente({ cliente, veiculo, onFechar, onSalvar }) {
     if (!telefoneValido || !anoValido || !placaValida) return;
     onSalvar({
       cliente: { nome: dados.nome.trim(), telefone: dados.telefone.trim() },
-      veiculo: { modelo: dados.modelo.trim(), ano: dados.ano.trim(), cor: dados.cor.trim(), placa: dados.placa.replace("-", "").trim() }
+      veiculo: { modelo: dados.modelo.trim(), tipo: dados.tipo.trim(), ano: dados.ano.trim(), cor: dados.cor.trim(), placa: dados.placa.replace("-", "").trim() }
     });
   }
 
@@ -35,7 +35,8 @@ export default function ModalCliente({ cliente, veiculo, onFechar, onSalvar }) {
       <label className="vd-campo vd-campo--largo"><span>Telefone</span><input className="vd-entrada" inputMode="tel" autoComplete="off" value={dados.telefone} placeholder="(11) 99999-9999" aria-invalid={tentou && !telefoneValido || undefined} onChange={e => setDados(a => ({ ...a, telefone: mascaraTelefone(e.target.value) }))} />
         {tentou && !telefoneValido && <span className="vd-erro-campo">Informe o telefone com DDD.</span>}</label>
       <p className="vd-modal__secao">Veículo</p>
-      <label className="vd-campo vd-campo--largo"><span>Modelo</span><input className="vd-entrada" maxLength={80} autoComplete="off" value={dados.modelo} placeholder="Ex.: Volkswagen Polo" onChange={campo("modelo")} /></label>
+      <label className="vd-campo"><span>Modelo</span><input className="vd-entrada" maxLength={80} autoComplete="off" value={dados.modelo} placeholder="Ex.: Volkswagen Polo" onChange={campo("modelo")} /></label>
+      <label className="vd-campo"><span>Tipo de veículo</span><input className="vd-entrada" maxLength={40} autoComplete="off" value={dados.tipo} placeholder="Ex.: SUV" onChange={campo("tipo")} /></label>
       <label className="vd-campo"><span>Ano</span><input className="vd-entrada" inputMode="numeric" maxLength={4} value={dados.ano} placeholder={String(anoAtual)} aria-invalid={tentou && !anoValido || undefined} onChange={e => setDados(a => ({ ...a, ano: e.target.value.replace(/\D/g, "") }))} />
         {tentou && !anoValido && <span className="vd-erro-campo">Ano inválido.</span>}</label>
       <label className="vd-campo"><span>Cor</span><input className="vd-entrada" maxLength={30} value={dados.cor} placeholder="Ex.: Prata" onChange={campo("cor")} /></label>

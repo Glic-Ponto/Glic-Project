@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CircleAlert, FileText, Pencil, Plus, Receipt, Search, Trash2 } from "lucide-react";
+import { CircleAlert, CircleDollarSign, FileText, Pencil, Plus, Receipt, Search, Trash2 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
-import { excluirOrcamento, listarVendas, podeVender } from "../../services/vendasService";
-import { rotuloStatus, statusVenda } from "../../constants/vendas";
+import { excluirOrcamento, listarVendas, podeVender, registrarPagamento } from "../../services/vendasService";
+import { classeStatus, rotuloStatus, statusVenda } from "../../constants/vendas";
 import { rotas } from "../../constants/rotas";
 import ModalVenda from "../../components/vendas/ModalVenda";
 import { ModalDocumento } from "../../components/vendas/DocumentoVenda";
@@ -44,6 +44,7 @@ export default function Vendas() {
   const [limite, setLimite] = useState(POR_PAGINA);
   const [documento, setDocumento] = useState(null);
   const [exclusao, setExclusao] = useState(null);
+  const [pagando, setPagando] = useState(null);
   const [mensagem, setMensagem] = useState(null);
   const [recarregar, setRecarregar] = useState(0);
   const vendedor = podeVender(usuario);
@@ -68,19 +69,6 @@ export default function Vendas() {
       && (!termo || normalizar([v.id, v.numero, nomeCliente(v), textoVeiculo(v.veiculo), v.usuarioNome, formaCurta(v), ...(v.itens || []).map(i => i.nome)].join(" ")).includes(termo)));
   }, [noPeriodo, busca, status]);
 
-  const indicadores = useMemo(() => {
-    const finalizadas = noPeriodo.filter(v => statusVenda(v) === "finalizada");
-    const faturamento = finalizadas.reduce((soma, v) => soma + Math.round((Number(v.total) || 0) * 100), 0) / 100;
-    const orcamentos = noPeriodo.filter(ehOrcamento);
-    return {
-      quantidade: finalizadas.length,
-      faturamento,
-      ticket: finalizadas.length ? faturamento / finalizadas.length : 0,
-      orcamentos: orcamentos.length,
-      valorOrcamentos: orcamentos.reduce((soma, v) => soma + (Number(v.total) || 0), 0)
-    };
-  }, [noPeriodo]);
-
   const contextoAtual = { busca, status, periodo };
   const filtrosAtivos = Boolean(busca || status || periodo);
 
@@ -96,21 +84,20 @@ export default function Vendas() {
     }
   }
 
+  function pagamentoRegistrado(venda) {
+    setPagando(null);
+    setMensagem({ tipo: "sucesso", texto: "Pagamento do pedido " + (venda.numero || venda.id) + " registrado." });
+    setRecarregar(n => n + 1);
+  }
+
   return <section className="vd vendas" aria-labelledby="vendas-titulo">
     <header className="vendas__topo">
       <div>
         <h2 id="vendas-titulo">Visualizar vendas</h2>
-        <p>Acompanhe as vendas registradas, os orçamentos em aberto e os comprovantes.</p>
+        <p>Acompanhe as vendas registradas, os pagamentos pendentes, os orçamentos e os comprovantes.</p>
       </div>
       {vendedor && <Link className="vd-botao vd-botao--primario" to={rotas.novaVenda}><Plus size={18} aria-hidden="true" />Nova venda</Link>}
     </header>
-
-    <dl className="vendas__indicadores" aria-label="Resumo do período">
-      <div className="vd-cartao"><dt>Vendas finalizadas</dt><dd>{carregando ? "—" : indicadores.quantidade}</dd></div>
-      <div className="vd-cartao"><dt>Faturamento</dt><dd>{carregando ? "—" : moeda(indicadores.faturamento)}</dd></div>
-      <div className="vd-cartao"><dt>Ticket médio</dt><dd>{carregando ? "—" : moeda(indicadores.ticket)}</dd></div>
-      <div className="vd-cartao"><dt>Orçamentos em aberto</dt><dd>{carregando ? "—" : indicadores.orcamentos}{!carregando && indicadores.orcamentos > 0 && <small>{moeda(indicadores.valorOrcamentos)}</small>}</dd></div>
-    </dl>
 
     {!servidorDisponivel && !carregando && <div className="vd-aviso vd-aviso--erro" role="alert"><CircleAlert size={18} aria-hidden="true" /><span>Não foi possível carregar as vendas do servidor. Exibindo apenas os registros deste navegador. <button type="button" className="vendas__link" onClick={() => setRecarregar(n => n + 1)}>Tentar novamente</button></span></div>}
     {mensagem && <p className={"vd-aviso vd-aviso--" + mensagem.tipo} role={mensagem.tipo === "erro" ? "alert" : "status"}>{mensagem.texto}</p>}
@@ -126,8 +113,9 @@ export default function Vendas() {
           <span>Status</span>
           <select className="vd-entrada" value={status} onChange={e => setStatus(e.target.value)}>
             <option value="">Todos</option>
-            <option value="finalizada">Finalizadas</option>
-            <option value="orcamento">Aguardando aprovação</option>
+            <option value="finalizada">Pagamento realizado</option>
+            <option value="aguardando_pagamento">Aguardando pagamento</option>
+            <option value="orcamento">Orçamentos</option>
           </select>
         </label>
         <label className="vd-campo vendas__filtro">
@@ -171,11 +159,12 @@ export default function Vendas() {
                 <td data-rotulo="Pagamento">{orcamento ? <span className="vendas__vazio-texto">—</span> : formaCurta(venda)}</td>
                 <td data-rotulo="Total" className="vendas__num"><strong>{moeda(venda.total)}</strong>{venda.desconto > 0 && <small className="vd-desconto">− {moeda(venda.desconto)}</small>}</td>
                 <td data-rotulo="Status">
-                  <span className={"vd-selo " + (orcamento ? "vd-selo--alerta" : "vd-selo--sucesso")}>{rotuloStatus(venda)}</span>
+                  <span className={"vd-selo " + classeStatus(venda)}>{rotuloStatus(venda)}</span>
                   {venda.origem === "local" && <small className="vendas__origem" title="Registro salvo somente neste navegador">Neste navegador</small>}
                 </td>
                 <td className="vendas__acoes">
                   <button type="button" className="vd-botao vd-botao--contorno vd-botao--pequeno" onClick={() => setDocumento(venda)} aria-label={(orcamento ? "Ver orçamento " : "Ver comprovante do pedido ") + (venda.numero || venda.id)}><FileText size={16} aria-hidden="true" />{orcamento ? "Orçamento" : "Comprovante"}</button>
+                  {statusVenda(venda) === "aguardando_pagamento" && vendedor && <button type="button" className="vd-botao vd-botao--escuro vd-botao--pequeno" onClick={() => { setMensagem(null); setPagando(venda); }} aria-label={"Registrar pagamento do pedido " + (venda.numero || venda.id)}><CircleDollarSign size={16} aria-hidden="true" />Registrar pagamento</button>}
                   {orcamento && vendedor && <>
                     <button type="button" className="vd-botao vd-botao--escuro vd-botao--pequeno" onClick={() => navigate(rotas.novaVenda + "?orcamento=" + encodeURIComponent(venda.id))}><Pencil size={16} aria-hidden="true" />Retomar</button>
                     <button type="button" className="vd-icone-botao" aria-label={"Excluir orçamento " + venda.id} onClick={() => setExclusao(venda)}><Trash2 size={16} aria-hidden="true" /></button>
@@ -191,6 +180,7 @@ export default function Vendas() {
     </div>
 
     {documento && <ModalDocumento venda={documento} onFechar={() => setDocumento(null)} estadoImpressao={{ origemVendas: contextoAtual }} />}
+    {pagando && <ModalPagamento venda={pagando} usuario={usuario} onFechar={() => setPagando(null)} onConcluir={() => pagamentoRegistrado(pagando)} />}
     {exclusao && <ModalVenda titulo="Excluir orçamento?" descricao={"O orçamento " + exclusao.id + " será removido deste navegador. Essa ação não pode ser desfeita."} onFechar={() => setExclusao(null)}>
       <div className="vd-modal__acoes">
         <button type="button" className="vd-botao vd-botao--contorno" data-autofoco onClick={() => setExclusao(null)}>Cancelar</button>
@@ -198,4 +188,37 @@ export default function Vendas() {
       </div>
     </ModalVenda>}
   </section>;
+}
+
+function ModalPagamento({ venda, usuario, onFechar, onConcluir }) {
+  const pagamento = typeof venda.pagamento === "object" ? venda.pagamento : {};
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  async function confirmar(evento) {
+    evento.preventDefault();
+    if (enviando) return;
+    setEnviando(true);
+    setErro("");
+    try {
+      onConcluir(await registrarPagamento(venda.id, usuario));
+    } catch (falha) {
+      setErro(falha.message);
+      setEnviando(false);
+    }
+  }
+
+  return <ModalVenda titulo="Registrar pagamento" descricao={"Pedido " + (venda.numero || venda.id) + (nomeCliente(venda) ? " · " + nomeCliente(venda) : "")} onFechar={onFechar}>
+    <form className="vendas__pagamento" onSubmit={confirmar}>
+      <dl>
+        <div><dt>Forma de pagamento</dt><dd>{pagamento.forma === "CREDITO" ? "Crédito · " + pagamento.parcelas + "x de " + moeda(pagamento.valorParcela) : pagamento.rotulo || formaCurta(venda)}</dd></div>
+        <div><dt>{pagamento.comJuros ? "Total no cartão" : "Total a receber"}</dt><dd><strong>{moeda(pagamento.comJuros ? pagamento.totalCobrado : venda.total)}</strong></dd></div>
+      </dl>
+      {erro && <p className="vd-aviso vd-aviso--erro" role="alert">{erro}</p>}
+      <div className="vd-modal__acoes">
+        <button type="button" className="vd-botao vd-botao--contorno" onClick={onFechar}>Cancelar</button>
+        <button type="submit" className="vd-botao vd-botao--primario" data-autofoco disabled={enviando}>{enviando ? "Registrando…" : "Confirmar recebimento"}</button>
+      </div>
+    </form>
+  </ModalVenda>;
 }

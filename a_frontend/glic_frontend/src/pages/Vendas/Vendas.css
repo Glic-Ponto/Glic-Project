@@ -4,12 +4,6 @@
 .vendas__topo h2 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
 .vendas__topo p { margin-top: 6px; color: var(--vd-texto-2); font-size: .875rem; }
 
-.vendas__indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
-.vendas__indicadores > div { display: grid; gap: 6px; padding: 16px 18px; }
-.vendas__indicadores dt { color: var(--vd-texto-2); font-size: .8125rem; }
-.vendas__indicadores dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
-.vendas__indicadores small { color: var(--vd-texto-2); font-size: .8125rem; font-weight: 500; }
-
 .vendas__painel { display: grid; gap: 14px; padding: 20px; }
 .vendas__filtros { display: grid; grid-template-columns: minmax(0, 1fr) 230px 190px; align-items: end; gap: 12px; }
 .vendas__busca { display: flex; align-items: center; gap: 10px; min-height: var(--vd-controle); padding: 0 12px; border: 1px solid var(--vd-borda-forte); border-radius: var(--vd-raio-p); background: #fff; color: var(--vd-texto-2); }
@@ -38,9 +32,14 @@
 .vendas__vazio p { font-size: .875rem; }
 .vendas__carregando { padding: 24px; color: var(--vd-texto-2); text-align: center; }
 .vendas__mais { justify-self: center; }
+.vendas__pagamento { display: grid; gap: 16px; }
+.vendas__pagamento dl { display: grid; gap: 10px; margin: 0; padding: 14px 16px; background: var(--vd-suave); border: 1px solid var(--vd-borda); border-radius: var(--vd-raio); }
+.vendas__pagamento dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.vendas__pagamento dt { color: var(--vd-texto-2); font-size: .875rem; }
+.vendas__pagamento dd { margin: 0; text-align: right; font-size: .875rem; }
+.vendas__pagamento dd strong { font-size: 1.125rem; }
 
 @media (max-width: 1100px) {
-  .vendas__indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vendas__tabela th:nth-child(3), .vendas__tabela td:nth-child(3) { display: none; }
 }
 @media (max-width: 760px) {
@@ -49,7 +48,6 @@
   .vendas__filtros { grid-template-columns: 1fr 1fr; }
   .vendas__busca { grid-column: 1 / -1; }
   .vendas__painel { padding: 14px; }
-  .vendas__indicadores dd { font-size: 1.25rem; }
   /* Cartões no lugar da tabela */
   .vendas__tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .vendas__tabela, .vendas__tabela tbody, .vendas__tabela tr, .vendas__tabela td { display: block; }
@@ -66,8 +64,6 @@
   .vendas__acoes .vd-botao { flex: 1 1 auto; }
 }
 @media (max-width: 420px) {
-  .vendas__indicadores { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .vendas__indicadores > div { padding: 12px; }
   .vendas__filtros { grid-template-columns: 1fr; }
 }
 

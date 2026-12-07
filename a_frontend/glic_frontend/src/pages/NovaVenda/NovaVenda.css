@@ -54,6 +54,7 @@
 .nv-servico__marca { position: absolute; top: 10px; right: 10px; color: var(--vd-vermelho); }
 .nv-servico:has(input:focus-visible), .nv-forma:has(input:focus-visible), .nv-parcela:has(input:focus-visible) { outline: 2px solid var(--vd-texto); outline-offset: 2px; }
 .nv-linha-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.nv-linha-2 .nv-campo--largo { grid-column: 1 / -1; }
 .nv-servico-resumo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding-top: 14px; border-top: 1px solid var(--vd-borda); color: var(--vd-texto-2); font-size: .8125rem; }
 .nv-servico-resumo__ok { display: inline-flex; align-items: center; gap: 6px; color: var(--vd-sucesso); font-weight: 600; }
 
@@ -147,11 +148,6 @@
 .nv-parcela__sem-juros { color: var(--vd-sucesso) !important; }
 .nv-parcela--ativa { background: var(--vd-vermelho-suave); border-color: var(--vd-vermelho); }
 .nv-parcelas__nota { color: var(--vd-texto-2); font-size: .8125rem; }
-.nv-dinheiro { display: grid; gap: 10px; max-width: 420px; }
-.nv-dinheiro__atalhos { display: flex; flex-wrap: wrap; gap: 8px; }
-.nv-troco { font-size: .875rem; color: var(--vd-texto-2); }
-.nv-troco strong { color: var(--vd-texto); font-size: 1rem; }
-.nv-troco--erro { color: var(--vd-vermelho-escuro); }
 .nv-confirmacao { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .875rem; font-weight: 500; cursor: pointer; }
 .nv-confirmacao input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--vd-vermelho); cursor: pointer; }
 .nv-confirmacao:has(input:disabled) { color: var(--vd-texto-3); cursor: not-allowed; }
@@ -166,6 +162,7 @@
 .nv-conclusao__cartao { display: grid; justify-items: center; gap: 6px; width: min(100%, 784px); padding: 36px 40px; text-align: center; }
 .nv-conclusao__check { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--vd-sucesso-suave); color: var(--vd-sucesso); }
 .nv-conclusao__selo { color: var(--vd-sucesso); font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.nv-conclusao__selo--pendente { color: var(--vd-alerta); }
 .nv-conclusao__cartao h3 { font-size: 1.75rem; font-weight: 700; }
 .nv-conclusao__sub { color: var(--vd-texto-2); font-size: .9375rem; }
 .nv-conclusao__dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; margin-top: 20px; padding: 16px 20px; background: var(--vd-suave); border: 1px solid var(--vd-borda); border-radius: var(--vd-raio); text-align: left; }

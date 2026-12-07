@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, FileText } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { listarProdutos } from "../../services/estoqueService";
@@ -13,32 +13,19 @@ import EtapaConclusao from "./EtapaConclusao";
 import { centavos, lerValor, novoId, subtotalItens } from "./utilitarios";
 import "./NovaVenda.css";
 
-const chaveSessao = usuario => "glic.novaVenda.v1:" + (usuario?.id ?? "anonimo");
 const estadoInicial = () => ({
   etapa: 1,
   operacaoId: novoId(),
   orcamentoId: null,
   cliente: { nome: "", telefone: "" },
-  veiculo: { modelo: "", ano: "", cor: "", placa: "" },
+  veiculo: { modelo: "", tipo: "", ano: "", cor: "", placa: "" },
   itens: [],
   desconto: "",
   observacao: "",
   servico: null,
-  pagamento: { forma: "PIX", parcelas: 1, recebido: "", confirmado: false },
+  pagamento: { forma: "PIX", parcelas: 1, confirmado: false },
   concluida: null
 });
-
-function lerSessao(usuario) {
-  try {
-    const salvo = JSON.parse(window.sessionStorage.getItem(chaveSessao(usuario)) || "null");
-    return salvo && typeof salvo === "object" && Array.isArray(salvo.itens) ? { ...estadoInicial(), ...salvo } : null;
-  } catch {
-    return null;
-  }
-}
-function gravarSessao(usuario, estado) {
-  try { window.sessionStorage.setItem(chaveSessao(usuario), JSON.stringify(estado)); } catch { /* sessão indisponível */ }
-}
 
 // Mantém preço e quantidade dos produtos do carrinho de acordo com o estoque atual.
 function sincronizarItens(itens, produtos) {
@@ -63,19 +50,20 @@ const etapas = [
 ];
 const cabecalhos = {
   1: { titulo: "Nova venda", subtitulo: "Monte o pedido e organize a instalação em um só lugar." },
-  2: { titulo: "Pagamento", subtitulo: "Confira os valores e registre o recebimento para concluir a venda." },
+  2: { titulo: "Pagamento", subtitulo: "Confira os valores e, se o cliente já pagou, confirme o recebimento." },
   3: { titulo: "Venda concluída", subtitulo: "Consulte o comprovante ou acompanhe todas as vendas." }
 };
 
 export default function NovaVenda() {
   const { usuario } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [parametros] = useSearchParams();
   const idOrcamento = parametros.get("orcamento");
-  const [estado, setEstado] = useState(() => {
-    const salvo = lerSessao(usuario);
-    return salvo && salvo.etapa !== 3 ? salvo : estadoInicial();
-  });
+  // Toda entrada em Nova venda começa do zero; só "Retomar" (?orcamento=) carrega dados de um orçamento.
+  const [estado, setEstado] = useState(estadoInicial);
+  const chaveNavegacao = useRef(location.key);
+  const manterNaProximaNavegacao = useRef(false);
   const [produtos, setProdutos] = useState([]);
   const [numero, setNumero] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -104,7 +92,7 @@ export default function NovaVenda() {
             ...estadoInicial(),
             orcamentoId: orcamento.id,
             cliente: { nome: orcamento.cliente?.nome || "", telefone: orcamento.cliente?.telefone || "" },
-            veiculo: { modelo: "", ano: "", cor: "", placa: "", ...orcamento.veiculo },
+            veiculo: { modelo: "", tipo: "", ano: "", cor: "", placa: "", ...orcamento.veiculo },
             itens: orcamento.itens,
             desconto: orcamento.desconto ? String(orcamento.desconto).replace(".", ",") : "",
             observacao: orcamento.observacao || ""
@@ -115,14 +103,16 @@ export default function NovaVenda() {
         const avisos = [...(orcamento ? ["Orçamento " + orcamento.id + " retomado."] : []), ...sincronizado.avisos];
         setEstado({ ...origem, itens: sincronizado.itens, etapa: origem.etapa === 2 && !sincronizado.itens.length ? 1 : origem.etapa });
         if (avisos.length) setAviso(avisos.join(" "));
-        if (orcamento) navigate(rotas.novaVenda, { replace: true });
+        if (orcamento) {
+          manterNaProximaNavegacao.current = true;
+          navigate(rotas.novaVenda, { replace: true });
+        }
       })
       .catch(erro => { if (ativo) setErroCarga(erro.message || "Não foi possível carregar os produtos."); })
       .finally(() => { if (ativo) setCarregando(false); });
     return () => { ativo = false; };
   }, [idOrcamento, usuario, navigate, tentativa]);
 
-  useEffect(() => { if (!carregando) gravarSessao(usuario, estado); }, [estado, usuario, carregando]);
   useEffect(() => { window.scrollTo?.({ top: 0 }); }, [estado.etapa]);
 
   const subtotal = subtotalItens(estado.itens);
@@ -146,12 +136,21 @@ export default function NovaVenda() {
     observacao: estado.observacao
   }), [estado, numero, usuario, subtotal, descontoValido, descontoNumero, total]);
 
-  function novaVenda() {
+  const novaVenda = useCallback(() => {
     setAviso("");
+    setPrevia(false);
     setEstado(estadoInicial());
     proximoNumeroPedido().then(setNumero);
     listarProdutos().then(lista => setProdutos(lista.map(p => ({ ...p })))).catch(() => {});
-  }
+  }, []);
+
+  // Clicar de novo em "Nova venda" (menu ou botão) estando nesta tela também reinicia a venda.
+  useEffect(() => {
+    if (location.key === chaveNavegacao.current) return;
+    chaveNavegacao.current = location.key;
+    if (manterNaProximaNavegacao.current) { manterNaProximaNavegacao.current = false; return; }
+    if (!idOrcamento) novaVenda();
+  }, [location.key, idOrcamento, novaVenda]);
 
   const etapa = estado.concluida ? 3 : estado.etapa;
   const cabecalho = cabecalhos[etapa];
@@ -192,7 +191,7 @@ export default function NovaVenda() {
     {etapa === 3 && <EtapaConclusao venda={estado.concluida} onNovaVenda={novaVenda} />}
 
     {etapa !== 3 && <footer className="nv-rodape">
-      <span>Preços de produtos conforme o estoque · Valores de instalação ilustrativos</span>
+      <span>Preços de produtos conforme o estoque · Serviços com valor informado pelo vendedor</span>
       <span>{estado.orcamentoId ? "Orçamento " + estado.orcamentoId + " em edição" : "Venda em andamento"}</span>
     </footer>}
 
