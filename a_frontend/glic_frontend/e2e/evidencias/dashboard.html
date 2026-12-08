@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard E2E · Oficina DSom</title>
+<style>
+  :root { color-scheme: light; --fundo:#f4f4f5; --surface-1:#ffffff; --borda:#e4e4e7; --text-primary:#191919; --text-secondary:#666666; --series-1:#257de0; --ok:#006c10; --ok-fundo:#e7f6e9; --erro:#b42318; --erro-fundo:#fdecea; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --fundo:#0f0f10; --surface-1:#191919; --borda:#2e2e30; --text-primary:#efefef; --text-secondary:#9c9c9c; --series-1:#338ced; --ok:#5fd37a; --ok-fundo:#12301a; --erro:#ff8a80; --erro-fundo:#3a1513; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fundo); color: var(--text-primary); }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; display: grid; gap: 24px; }
+  h1 { font-size: 26px; margin: 0; } h2 { font-size: 18px; margin: 0 0 4px; } h3 { font-size: 16px; margin: 0; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  .topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .cartao { background: var(--surface-1); border: 1px solid var(--borda); border-radius: 12px; padding: 20px; }
+  .cartao__topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--borda); border-radius: 12px; padding: 16px 18px; }
+  .kpi span { color: var(--text-secondary); font-size: 13px; } .kpi strong { display: block; font-size: 30px; line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi small { color: var(--text-secondary); }
+  .selo { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .selo--ok { color: var(--ok); background: var(--ok-fundo); } .selo--erro { color: var(--erro); background: var(--erro-fundo); }
+  .grafico { display: grid; gap: 10px; margin-top: 16px; position: relative; }
+  .barra { display: grid; grid-template-columns: minmax(150px, 280px) 1fr; align-items: center; gap: 12px; padding: 4px 0; outline-offset: 2px; }
+  .barra__rotulo { font-size: 14px; }
+  .barra__trilho { height: 16px; border-bottom: 1px solid var(--borda); }
+  .barra__valor { display: block; height: 14px; width: var(--largura); background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .barra:hover .barra__valor, .barra:focus .barra__valor { filter: brightness(1.12); }
+  .dica { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); font-size: 13px; padding: 6px 10px; border-radius: 6px; opacity: 0; transition: opacity .1s; z-index: 5; }
+  details { margin-top: 12px; } summary { cursor: pointer; color: var(--text-secondary); }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); } th { color: var(--text-secondary); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
+  figure { margin: 0; } figure img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 1px solid var(--borda); border-radius: 8px; display: block; }
+  figcaption { font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
+  video { width: 100%; border-radius: 8px; border: 1px solid var(--borda); margin-top: 12px; background: #000; }
+  .links { margin: 10px 0 0; font-size: 14px; } a { color: var(--series-1); }
+  .erro { color: var(--erro); background: var(--erro-fundo); padding: 8px 12px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div>
+      <h1>Testes E2E · Fluxo de venda</h1>
+      <p class="sub">Login → tela de vendas → nova venda → comprovante · executado em 08/12/2026, 02:18:27 · chrome 1366x768</p>
+    </div>
+    <span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span>
+  </header>
+
+  <section class="kpis" aria-label="Indicadores da execução">
+    <div class="kpi"><span>Taxa de sucesso</span><strong>100%</strong><small>1 de 1 teste(s) aprovados</small></div>
+    <div class="kpi"><span>Etapas do fluxo</span><strong>6/6</strong><small>concluídas sem falha</small></div>
+    <div class="kpi"><span>Verificações</span><strong>24/24</strong><small>asserções aprovadas</small></div>
+    <div class="kpi"><span>Duração total</span><strong>20,0 s</strong><small>incluindo início do navegador</small></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-duracao">
+    <h2 id="titulo-duracao">Duração por etapa</h2>
+    <p class="sub">Tempo de cada etapa do fluxo, em segundos (inclui o atraso de 400 ms por ação usado para deixar o vídeo legível).</p>
+    <div class="grafico" role="img" aria-label="Gráfico de barras com a duração de cada etapa; os valores estão na tabela abaixo.">
+      <div class="barra" tabindex="0" data-dica="1. Login do gestor · 2,2 s · 3 verificações">
+        <span class="barra__rotulo">1. Login do gestor</span>
+        <span class="barra__trilho"><span class="barra__valor" style="--largura:100.0%"></span></span>
+      </div>
+      <div class="barra" tabindex="0" data-dica="2. Acesso à tela de vendas · 0,6 s · 3 verificações">
+        <span class="barra__rotulo">2. Acesso à tela de vendas</span>
+        <span class="barra__trilho"><span class="barra__valor" style="--largura:24.7%"></span></span>
+      </div>
+      <div class="barra" tabindex="0" data-dica="3. Montagem da nova venda · 1,4 s · 4 verificações">
+        <span class="barra__rotulo">3. Montagem da nova venda</span>
+        <span class="barra__trilho"><span class="barra__valor" style="--largura:63.1%"></span></span>
+      </div>
+      <div class="barra" tabindex="0" data-dica="4. Pagamento e registro da venda · 1,9 s · 4 verificações">
+        <span class="barra__rotulo">4. Pagamento e registro da venda</span>
+        <span class="barra__trilho"><span class="barra__valor" style="--largura:82.9%"></span></span>
+      </div>
+      <div class="barra" tabindex="0" data-dica="5. Visualização do comprovante · 0,5 s · 5 verificações">
+        <span class="barra__rotulo">5. Visualização do comprovante</span>
+        <span class="barra__trilho"><span class="barra__valor" style="--largura:23.5%"></span></span>
+      </div>
+      <div class="barra" tabindex="0" data-dica="6. Venda registrada na listagem · 0,9 s · 5 verificações">
+        <span class="barra__rotulo">6. Venda registrada na listagem</span>
+        <span class="barra__trilho"><span class="barra__valor" style="--largura:42.2%"></span></span>
+      </div>
+    </div>
+    <details open>
+      <summary>Tabela das etapas</summary>
+      <table>
+        <thead><tr><th>Etapa</th><th>Status</th><th class="num">Duração</th><th class="num">Verificações</th></tr></thead>
+        <tbody>
+        <tr><td>1. Login do gestor</td><td><span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span></td><td class="num">2,2 s</td><td class="num">3</td></tr>
+        <tr><td>2. Acesso à tela de vendas</td><td><span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span></td><td class="num">0,6 s</td><td class="num">3</td></tr>
+        <tr><td>3. Montagem da nova venda</td><td><span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span></td><td class="num">1,4 s</td><td class="num">4</td></tr>
+        <tr><td>4. Pagamento e registro da venda</td><td><span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span></td><td class="num">1,9 s</td><td class="num">4</td></tr>
+        <tr><td>5. Visualização do comprovante</td><td><span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span></td><td class="num">0,5 s</td><td class="num">5</td></tr>
+        <tr><td>6. Venda registrada na listagem</td><td><span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span></td><td class="num">0,9 s</td><td class="num">5</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <section aria-labelledby="titulo-video">
+    <h2 id="titulo-video">Vídeo da execução</h2>
+      <article class="cartao">
+        <header class="cartao__topo"><h3>Fluxo de venda: login, tela de vendas, nova venda e comprovante</h3><span class="selo selo--ok"><span aria-hidden="true">✓</span>Passou</span></header>
+        <p class="sub">fluxo-venda.spec.js · 7,9 s · 24 verificações</p>
+        
+        <video controls preload="metadata" src="videos/fluxo-de-venda-login-tela-de-vendas-nova-venda-e-comprovante.webm#t=1.5" aria-label="Vídeo do teste Fluxo de venda: login, tela de vendas, nova venda e comprovante"></video>
+        <p class="links"><a href="videos/fluxo-de-venda-login-tela-de-vendas-nova-venda-e-comprovante.webm">Baixar vídeo</a> · <a href="relatorio/index.html">Relatório do Playwright</a></p>
+      </article>
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-prints">
+    <h2 id="titulo-prints">Prints das etapas</h2>
+    <p class="sub">Clique em um print para abrir em tamanho real.</p>
+    <div class="galeria">
+      <figure><a href="prints/01-login-dashboard.png" target="_blank" rel="noopener"><img src="prints/01-login-dashboard.png" alt="Print da etapa 01-login-dashboard" loading="lazy"></a><figcaption>01-login-dashboard</figcaption></figure>
+      <figure><a href="prints/02-tela-de-vendas.png" target="_blank" rel="noopener"><img src="prints/02-tela-de-vendas.png" alt="Print da etapa 02-tela-de-vendas" loading="lazy"></a><figcaption>02-tela-de-vendas</figcaption></figure>
+      <figure><a href="prints/03-nova-venda-itens.png" target="_blank" rel="noopener"><img src="prints/03-nova-venda-itens.png" alt="Print da etapa 03-nova-venda-itens" loading="lazy"></a><figcaption>03-nova-venda-itens</figcaption></figure>
+      <figure><a href="prints/04-pagamento.png" target="_blank" rel="noopener"><img src="prints/04-pagamento.png" alt="Print da etapa 04-pagamento" loading="lazy"></a><figcaption>04-pagamento</figcaption></figure>
+      <figure><a href="prints/05-venda-concluida.png" target="_blank" rel="noopener"><img src="prints/05-venda-concluida.png" alt="Print da etapa 05-venda-concluida" loading="lazy"></a><figcaption>05-venda-concluida</figcaption></figure>
+      <figure><a href="prints/06-comprovante.png" target="_blank" rel="noopener"><img src="prints/06-comprovante.png" alt="Print da etapa 06-comprovante" loading="lazy"></a><figcaption>06-comprovante</figcaption></figure>
+      <figure><a href="prints/07-venda-na-listagem.png" target="_blank" rel="noopener"><img src="prints/07-venda-na-listagem.png" alt="Print da etapa 07-venda-na-listagem" loading="lazy"></a><figcaption>07-venda-na-listagem</figcaption></figure>
+    </div>
+  </section>
+</main>
+<div class="dica" role="tooltip" id="dica"></div>
+<script>
+  const dica = document.getElementById("dica");
+  const mostrar = (alvo, x, y) => { dica.textContent = alvo.dataset.dica; dica.style.left = (x + 14) + "px"; dica.style.top = (y + 14) + "px"; dica.style.opacity = 1; };
+  document.querySelectorAll(".barra").forEach(barra => {
+    barra.addEventListener("mousemove", e => mostrar(barra, e.clientX, e.clientY));
+    barra.addEventListener("mouseleave", () => dica.style.opacity = 0);
+    barra.addEventListener("focus", () => { const r = barra.getBoundingClientRect(); mostrar(barra, r.left + 200, r.top); });
+    barra.addEventListener("blur", () => dica.style.opacity = 0);
+  });
+</script>
+</body>
+</html>

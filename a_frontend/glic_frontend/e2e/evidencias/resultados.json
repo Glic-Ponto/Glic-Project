@@ -1,0 +1,109 @@
+{
+  "executadoEm": "2026-12-08T05:18:27.213Z",
+  "statusGeral": "passed",
+  "navegador": "chrome",
+  "resolucao": "1366x768",
+  "urlBase": "http://127.0.0.1:5173",
+  "atrasoMs": 400,
+  "kpis": {
+    "testes": 1,
+    "aprovados": 1,
+    "reprovados": 0,
+    "taxaSucesso": 100,
+    "duracaoTotalMs": 19953.844999999998,
+    "etapas": 6,
+    "etapasAprovadas": 6,
+    "verificacoes": 24,
+    "verificacoesComFalha": 0
+  },
+  "testes": [
+    {
+      "titulo": "Fluxo de venda: login, tela de vendas, nova venda e comprovante",
+      "arquivo": "fluxo-venda.spec.js",
+      "status": "passed",
+      "duracaoMs": 7851,
+      "tentativas": 1,
+      "verificacoes": {
+        "total": 24,
+        "falhas": 0
+      },
+      "etapas": [
+        {
+          "titulo": "1. Login do gestor",
+          "duracaoMs": 2241,
+          "status": "passou",
+          "verificacoes": 3,
+          "erro": null
+        },
+        {
+          "titulo": "2. Acesso à tela de vendas",
+          "duracaoMs": 554,
+          "status": "passou",
+          "verificacoes": 3,
+          "erro": null
+        },
+        {
+          "titulo": "3. Montagem da nova venda",
+          "duracaoMs": 1413,
+          "status": "passou",
+          "verificacoes": 4,
+          "erro": null
+        },
+        {
+          "titulo": "4. Pagamento e registro da venda",
+          "duracaoMs": 1858,
+          "status": "passou",
+          "verificacoes": 4,
+          "erro": null
+        },
+        {
+          "titulo": "5. Visualização do comprovante",
+          "duracaoMs": 527,
+          "status": "passou",
+          "verificacoes": 5,
+          "erro": null
+        },
+        {
+          "titulo": "6. Venda registrada na listagem",
+          "duracaoMs": 945,
+          "status": "passou",
+          "verificacoes": 5,
+          "erro": null
+        }
+      ],
+      "prints": [
+        {
+          "nome": "01-login-dashboard",
+          "arquivo": "prints/01-login-dashboard.png"
+        },
+        {
+          "nome": "02-tela-de-vendas",
+          "arquivo": "prints/02-tela-de-vendas.png"
+        },
+        {
+          "nome": "03-nova-venda-itens",
+          "arquivo": "prints/03-nova-venda-itens.png"
+        },
+        {
+          "nome": "04-pagamento",
+          "arquivo": "prints/04-pagamento.png"
+        },
+        {
+          "nome": "05-venda-concluida",
+          "arquivo": "prints/05-venda-concluida.png"
+        },
+        {
+          "nome": "06-comprovante",
+          "arquivo": "prints/06-comprovante.png"
+        },
+        {
+          "nome": "07-venda-na-listagem",
+          "arquivo": "prints/07-venda-na-listagem.png"
+        }
+      ],
+      "video": "videos/fluxo-de-venda-login-tela-de-vendas-nova-venda-e-comprovante.webm",
+      "trace": null,
+      "erro": null
+    }
+  ]
+}
