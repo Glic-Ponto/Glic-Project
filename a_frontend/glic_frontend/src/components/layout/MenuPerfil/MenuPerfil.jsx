@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../../contexts/AuthContext";
 import { rotas } from "../../../constants/rotas";
 import { textos } from "../../../constants/textos";
+import { rotulosPerfil } from "../../../constants/permissoes";
 import Avatar from "../../ui/Avatar/Avatar";
 import TrocarContaModal from "./TrocarContaModal";
 import "./MenuPerfil.css";
@@ -34,11 +35,13 @@ export default function MenuPerfil() {
 
   return (
     <div className="menu-perfil" ref={ref}>
-      <button className="menu-perfil__gatilho" type="button" aria-expanded={aberto} aria-haspopup="menu" onClick={() => setAberto((valor) => !valor)}>
-        <UserRound size={18} aria-hidden="true" /><span>{textos.comuns.perfil}</span><ChevronDown size={16} aria-hidden="true" />
+      <button className="menu-perfil__gatilho" type="button" aria-expanded={aberto} aria-haspopup="menu" aria-label={`Menu da conta de ${usuario?.nome || "usuário"}`} onClick={() => setAberto((valor) => !valor)}>
+        <UserRound className="menu-perfil__icone" aria-hidden="true" />
+        <span className="menu-perfil__identificacao"><strong>{usuario?.nome || ""}</strong><span>{rotulosPerfil[usuario?.perfil] || ""}</span></span>
+        <ChevronDown className="menu-perfil__seta" aria-hidden="true" />
       </button>
       {aberto && <div className="menu-perfil__painel" role="menu">
-        <div className="menu-perfil__usuario"><Avatar nome={usuario?.nome || ""} src={usuario?.foto} tamanho="pequeno" /><div><strong>{usuario?.nome || ""}</strong><span>{usuario?.perfil || ""}</span></div></div>
+        <div className="menu-perfil__usuario"><Avatar nome={usuario?.nome || ""} src={usuario?.foto} tamanho="pequeno" /><div><strong>{usuario?.nome || ""}</strong><span>{rotulosPerfil[usuario?.perfil] || ""}</span></div></div>
         <Link role="menuitem" to={rotas.perfil} onClick={() => setAberto(false)}><UserRound size={18} aria-hidden="true" />{textos.comuns.perfil}</Link>
         <button role="menuitem" type="button" onClick={trocarConta}><ArrowLeftRight size={18} aria-hidden="true" />{textos.comuns.trocarConta}</button>
       </div>}

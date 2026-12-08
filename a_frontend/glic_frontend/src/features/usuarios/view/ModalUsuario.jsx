@@ -4,11 +4,10 @@ import CampoTexto from "../../../components/ui/CampoTexto/CampoTexto";
 import Seletor from "../../../components/ui/Seletor/Seletor";
 import ControleSegmentado from "../../../components/ui/ControleSegmentado/ControleSegmentado";
 import Alerta from "../../../components/ui/Alerta/Alerta";
-import { permissoes } from "../../../constants/permissoes";
+import { permissoes, rotulosPerfil } from "../../../constants/permissoes";
 import { rotas } from "../../../constants/rotas";
 import { useFormularioUsuarioViewModel } from "../viewmodel/useFormularioUsuarioViewModel";
 
-const rotulosPerfil = { ADMIN: "Administrador", GERENTE: "Gerente", FUNCIONARIO: "Funcionário" };
 const opcoesStatus = [{ value: "ativo", label: "Ativo" }, { value: "inativo", label: "Inativo" }];
 
 export default function ModalUsuario({ usuario, propria = false, perfisPermitidos, onFechar, onSalvo }) {

@@ -1,6 +1,6 @@
 .pagina-usuarios { display: grid; gap: var(--espaco-secao); min-width: 0; max-width: 1080px; margin-inline: auto; }
 .usuarios__cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-12); flex-wrap: wrap; }
-.usuarios__cabecalho h1 { margin: var(--espaco-4) 0; font-size: var(--texto-h1-tamanho); }
+.usuarios__cabecalho h2 { margin: var(--espaco-4) 0; font-size: var(--texto-h1-tamanho); }
 .usuarios__barra { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-12); flex-wrap: wrap; font-size: .8125rem; }
 .usuarios__barra label { display: flex; flex: 1 1 16rem; align-items: center; gap: var(--espaco-8); min-width: 0; max-width: 32rem; padding: 0 var(--espaco-12); border: var(--borda-1); border-radius: var(--raio-6); background: var(--cor-superficie); }
 .usuarios__barra label svg { flex-shrink: 0; width: 16px; height: 16px; }

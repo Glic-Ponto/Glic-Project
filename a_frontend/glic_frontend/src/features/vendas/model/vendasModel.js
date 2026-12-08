@@ -165,10 +165,16 @@ function avisarVendasAlteradas() {
   window.dispatchEvent(new Event(EVENTO_VENDAS_ALTERADAS));
 }
 
+/** Vendas finalizadas que ainda aguardam pagamento, da mais recente para a mais antiga (notificações). */
+export async function listarVendasAguardandoPagamento() {
+  const lista = (await dados(api.get("/vendas", { params: { status: "FINALIZADA" } }))) || [];
+  return lista.filter(venda => venda.statusPagamento === "AGUARDANDO").map(vendaDaApi)
+    .sort((x, y) => String(y.data).localeCompare(String(x.data)));
+}
+
 /** Quantidade de vendas finalizadas que ainda aguardam pagamento (selo do menu lateral). */
 export async function contarVendasAguardandoPagamento() {
-  const lista = (await dados(api.get("/vendas", { params: { status: "FINALIZADA" } }))) || [];
-  return lista.filter(venda => venda.statusPagamento === "AGUARDANDO").length;
+  return (await listarVendasAguardandoPagamento()).length;
 }
 
 export async function obterVenda(id) {

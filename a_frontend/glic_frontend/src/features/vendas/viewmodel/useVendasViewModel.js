@@ -58,6 +58,13 @@ export function useVendasViewModel() {
   }, [recarregar]);
 
   useEffect(() => { setLimite(POR_PAGINA); }, [busca, status, periodo]);
+  // Chegando de novo em Vendas com um filtro (ex.: notificação do cabeçalho), aplica mesmo sem remontar a tela.
+  useEffect(() => {
+    if (!contexto) return;
+    setBusca(contexto.busca || "");
+    setStatus(contexto.status || "");
+    setPeriodo(contexto.periodo || "");
+  }, [location.key]);
 
   const noPeriodo = useMemo(() => vendas.filter(v => dentroDoPeriodo(v.data, periodo)), [vendas, periodo]);
   const filtradas = useMemo(() => {

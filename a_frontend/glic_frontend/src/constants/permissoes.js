@@ -8,3 +8,6 @@ export const permissoes = {
   "/usuarios": [perfis.gerente, perfis.admin],
   "/perfil": [perfis.funcionario, perfis.gerente, perfis.admin]
 };
+
+/** Nome de cada perfil como aparece para o usuário. */
+export const rotulosPerfil = { [perfis.admin]: "Administrador", [perfis.gerente]: "Gerente", [perfis.funcionario]: "Funcionário" };

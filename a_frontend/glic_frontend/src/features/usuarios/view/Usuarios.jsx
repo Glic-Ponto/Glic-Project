@@ -16,7 +16,7 @@ export default function Usuarios() {
   ];
 
   return <section className="pagina-usuarios" aria-labelledby="titulo-pagina">
-    <header className="usuarios__cabecalho"><h1 id="titulo-pagina">Usuários</h1><Botao variante="terciario" onClick={abrirCadastro}><Plus size={16} aria-hidden="true" />Cadastrar usuário</Botao></header>
+    <header className="usuarios__cabecalho"><h2>Usuários</h2><Botao variante="terciario" onClick={abrirCadastro}><Plus size={16} aria-hidden="true" />Cadastrar usuário</Botao></header>
     {erro && <Alerta variante="erro">{erro}</Alerta>}
     {sucesso && <Alerta variante="sucesso">{sucesso}</Alerta>}
     <div className="usuarios__barra"><label><Search aria-hidden="true" /><span className="usuarios__sr-only">Buscar usuário</span><input value={busca} onChange={evento => setBusca(evento.target.value)} placeholder="Buscar por nome, e-mail ou perfil" /></label><span><UsersRound size={18} aria-hidden="true" />{usuarios.length} usuário(s)</span></div>

@@ -1,6 +1,10 @@
 .menu-perfil { position: relative; flex-shrink: 0; }
-.menu-perfil__gatilho { display: flex; align-items: center; gap: var(--espaco-4); min-height: var(--altura-controle); padding: var(--espaco-controle-y) var(--espaco-8); font-size: var(--texto-botao-tamanho); color: var(--cor-texto); background: transparent; border: var(--borda-1); border-radius: var(--raio-6); }
-.menu-perfil__gatilho > svg { width: 14px; height: 14px; }
+.menu-perfil__gatilho { display: flex; align-items: center; gap: var(--espaco-12); min-height: 40px; max-width: 260px; padding: var(--espaco-4) var(--espaco-8); border: 0; border-radius: 6px; background: transparent; color: var(--cor-texto); font: inherit; text-align: left; cursor: pointer; }
+.menu-perfil__icone { flex-shrink: 0; width: 18px; height: 18px; }
+.menu-perfil__seta { flex-shrink: 0; width: 16px; height: 16px; margin-left: var(--espaco-8); }
+.menu-perfil__identificacao { display: grid; min-width: 0; line-height: 1.25; }
+.menu-perfil__identificacao strong { overflow: hidden; font-size: .8125rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.menu-perfil__identificacao span { color: var(--cor-texto-secundario); font-size: .6875rem; }
 .menu-perfil__gatilho:hover { background: var(--cor-fundo); }
 .menu-perfil__painel { position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; width: min(224px, calc(100vw - 32px)); padding: var(--espaco-8); display: grid; gap: var(--espaco-4); background: var(--cor-secundaria); color: var(--cor-superficie); border: 1px solid #525252; border-radius: var(--raio-6); box-shadow: 0 4px 12px #0002; }
 .menu-perfil__usuario { display: flex; align-items: center; gap: var(--espaco-8); padding: var(--espaco-8); margin-bottom: var(--espaco-4); font-size: .8125rem; }
@@ -19,3 +23,4 @@
 .trocar-conta__lista span, .trocar-conta__senha span, .trocar-conta__vazio, .trocar-conta__atual { color: var(--cor-texto-secundario); font-size: var(--texto-legenda-tamanho); }
 .trocar-conta__lista .ui-botao { flex-shrink: 0; }
 .trocar-conta__senha { display: grid; gap: var(--espaco-12); }
+@media (max-width: 767px) { .menu-perfil__identificacao { display: none; } .menu-perfil__seta { margin-left: 0; } }
