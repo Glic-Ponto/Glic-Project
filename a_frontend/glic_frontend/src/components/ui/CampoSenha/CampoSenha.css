@@ -1,0 +1,2 @@
+.ui-campo-senha__alternar { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--cor-texto-secundario); transition: color .2s ease, background .2s ease; }
+.ui-campo-senha__alternar:hover:not(:disabled) { color: var(--cor-texto); background: rgba(26, 26, 26, .06); }

@@ -18,6 +18,9 @@ export const textos = {
   },
   login: {
     titulo: "Login",
+    selo: "Bem-vindo de volta",
+    tituloDestaque: "Acesse sua conta",
+    subtitulo: "Entre para gerenciar vendas, estoque e financeiro da oficina.",
     email: "E-mail",
     senha: "Senha",
     entrar: "Entrar",
@@ -25,6 +28,9 @@ export const textos = {
   },
   cadastro: {
     titulo: "Cadastro",
+    selo: "Nova conta",
+    tituloDestaque: "Crie sua conta",
+    subtitulo: "Leva menos de um minuto para começar a usar o sistema.",
     nome: "Nome",
     email: "E-mail",
     senha: "Senha",
