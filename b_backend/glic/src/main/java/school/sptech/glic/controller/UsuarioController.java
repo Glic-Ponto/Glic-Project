@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import school.sptech.glic.dto.UsuarioAtualizacaoRequestDto;
 import school.sptech.glic.dto.UsuarioCadastroRequestDto;
+import school.sptech.glic.dto.UsuarioGestaoRequestDto;
 import school.sptech.glic.dto.UsuarioLoginRequestDto;
 import school.sptech.glic.dto.UsuarioResponseDto;
 import school.sptech.glic.dto.UsuarioSenhaRequestDto;
@@ -99,6 +100,29 @@ public class UsuarioController {
     @ApiResponse(responseCode = "200", description = "Lista retornada")
     public ResponseEntity<List<UsuarioResponseDto>> listar() {
         return ResponseEntity.ok(usuarioService.listar());
+    }
+
+    @PostMapping
+    @Operation(summary = "Cadastrar usuário pela gestão", description = "Cria um usuário com perfil e status escolhidos por gerente ou administrador.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Usuário cadastrado"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+            @ApiResponse(responseCode = "409", description = "Já existe um usuário com este e-mail")
+    })
+    public ResponseEntity<UsuarioResponseDto> criarPelaGestao(@Valid @RequestBody UsuarioGestaoRequestDto dto) {
+        return ResponseEntity.status(201).body(usuarioService.criarPelaGestao(dto));
+    }
+
+    @PutMapping("/{id}/gestao")
+    @Operation(summary = "Editar usuário pela gestão", description = "Atualiza nome, e-mail, perfil e status; redefine a senha se informada. Não altera a foto.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Usuário atualizado"),
+            @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+            @ApiResponse(responseCode = "404", description = "Usuário não encontrado"),
+            @ApiResponse(responseCode = "409", description = "E-mail em uso ou alteração deixaria o sistema sem administrador ativo")
+    })
+    public ResponseEntity<UsuarioResponseDto> atualizarPelaGestao(@PathVariable Integer id, @Valid @RequestBody UsuarioGestaoRequestDto dto) {
+        return ResponseEntity.ok(usuarioService.atualizarPelaGestao(id, dto));
     }
 
     @PatchMapping("/{id}/status")

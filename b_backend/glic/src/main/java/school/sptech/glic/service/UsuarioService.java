@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import school.sptech.glic.dto.UsuarioAtualizacaoRequestDto;
 import school.sptech.glic.dto.UsuarioCadastroRequestDto;
+import school.sptech.glic.dto.UsuarioGestaoRequestDto;
 import school.sptech.glic.dto.UsuarioLoginRequestDto;
 import school.sptech.glic.dto.UsuarioResponseDto;
 import school.sptech.glic.dto.UsuarioSenhaRequestDto;
@@ -83,21 +84,73 @@ public class UsuarioService {
     }
 
     @Transactional
+    public UsuarioResponseDto criarPelaGestao(UsuarioGestaoRequestDto dto) {
+        String email = dto.getEmail().trim();
+        if (usuarioRepository.findByEmailIgnoreCase(email).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este e-mail.");
+        }
+        if (dto.getSenha() == null || dto.getSenha().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A senha é obrigatória.");
+        }
+        boolean ativo = dto.getAtivo() == null || dto.getAtivo();
+        Usuario usuario = new Usuario(dto.getNome().trim(), email, dto.getSenha(), perfilValido(dto.getPerfil()), ativo, LocalDateTime.now());
+        return new UsuarioResponseDto(usuarioRepository.save(usuario));
+    }
+
+    /** Edita nome, e-mail, perfil, status e, se informada, redefine a senha. A foto não é alterada. */
+    @Transactional
+    public UsuarioResponseDto atualizarPelaGestao(Integer id, UsuarioGestaoRequestDto dto) {
+        Usuario usuario = encontrar(id);
+        String email = dto.getEmail().trim();
+        boolean emailEmUso = usuarioRepository.findByEmailIgnoreCase(email)
+                .filter(existente -> !existente.getIdUsuario().equals(id))
+                .isPresent();
+        if (emailEmUso) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este e-mail.");
+        }
+        String perfil = perfilValido(dto.getPerfil());
+        boolean ativo = dto.getAtivo() == null ? Boolean.TRUE.equals(usuario.getAtivo()) : dto.getAtivo();
+        garantirAdministradorAtivo(usuario, perfil, ativo);
+        usuario.setNome(dto.getNome().trim());
+        usuario.setEmail(email);
+        usuario.setPerfil(perfil);
+        usuario.setAtivo(ativo);
+        if (dto.getSenha() != null && !dto.getSenha().isBlank()) usuario.setSenha(dto.getSenha());
+        return new UsuarioResponseDto(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
     public UsuarioResponseDto alterarStatus(Integer id, boolean ativo) {
         Usuario usuario = encontrar(id);
+        garantirAdministradorAtivo(usuario, usuario.getPerfil(), ativo);
         usuario.setAtivo(ativo);
         return new UsuarioResponseDto(usuarioRepository.save(usuario));
     }
 
     @Transactional
     public UsuarioResponseDto alterarPerfil(Integer id, String perfil) {
+        String normalizado = perfilValido(perfil);
+        Usuario usuario = encontrar(id);
+        garantirAdministradorAtivo(usuario, normalizado, Boolean.TRUE.equals(usuario.getAtivo()));
+        usuario.setPerfil(normalizado);
+        return new UsuarioResponseDto(usuarioRepository.save(usuario));
+    }
+
+    private String perfilValido(String perfil) {
         String normalizado = perfil == null ? "" : perfil.trim().toUpperCase();
         if (!PERFIS.contains(normalizado)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Perfil inválido. Use ADMIN, GERENTE ou FUNCIONARIO.");
         }
-        Usuario usuario = encontrar(id);
-        usuario.setPerfil(normalizado);
-        return new UsuarioResponseDto(usuarioRepository.save(usuario));
+        return normalizado;
+    }
+
+    /** Impede que a alteração deixe o sistema sem nenhum administrador ativo. */
+    private void garantirAdministradorAtivo(Usuario usuario, String novoPerfil, boolean novoAtivo) {
+        boolean eraAdminAtivo = "ADMIN".equals(usuario.getPerfil()) && Boolean.TRUE.equals(usuario.getAtivo());
+        boolean continuaAdminAtivo = "ADMIN".equals(novoPerfil) && novoAtivo;
+        if (eraAdminAtivo && !continuaAdminAtivo && usuarioRepository.countByPerfilAndAtivoTrue("ADMIN") <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O sistema precisa de pelo menos um administrador ativo.");
+        }
     }
 
     private Usuario encontrar(Integer id) {

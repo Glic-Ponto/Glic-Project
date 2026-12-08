@@ -9,12 +9,12 @@ export const textos = {
     trocarSenha: "Trocar de senha",
     abrirMenu: "Abrir menu principal",
     fecharMenu: "Fechar menu principal",
-    carregando: "[texto a definir]",
+    carregando: "Carregando…",
     erroConexao: "Não foi possível carregar os indicadores do Dashboard. Verifique se o servidor back-end está em execução.",
-    listaSemUsuarios: "[texto a definir]",
-    semPermissao: "[texto a definir]",
-    campoObrigatorio: "[texto a definir]",
-    emailInvalido: "[texto a definir]"
+    listaSemUsuarios: "Nenhum usuário encontrado.",
+    semPermissao: "Você não tem permissão para acessar esta página.",
+    campoObrigatorio: "Preencha este campo.",
+    emailInvalido: "Informe um e-mail válido."
   },
   login: {
     titulo: "Login",
