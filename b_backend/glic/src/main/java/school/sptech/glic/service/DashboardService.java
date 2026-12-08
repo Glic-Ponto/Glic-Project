@@ -2,6 +2,7 @@ package school.sptech.glic.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import school.sptech.glic.dto.CategoriaValorDto;
 import school.sptech.glic.dto.DashboardResumoResponseDto;
@@ -15,10 +16,13 @@ import school.sptech.glic.entity.Venda;
 import school.sptech.glic.repository.MovimentacaoFinanceiraRepository;
 import school.sptech.glic.repository.VendaRepository;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +30,22 @@ import java.util.Map;
 
 @Service
 public class DashboardService {
+
+    private static final String PERIODO_PERSONALIZADO = "personalizado";
+    private static final String PERIODO_30_DIAS = "30dias";
+    private static final String PERIODO_7_DIAS = "7dias";
+    private static final String TIPO_RECEITA = "RECEITA";
+    private static final String TIPO_DESPESA = "DESPESA";
+    private static final String CATEGORIA_PADRAO = "Sem categoria";
+    private static final String SERVICO_PADRAO = "Serviço não informado";
+    private static final String MSG_PERIODO_INVALIDO = "Informe um período personalizado válido.";
+    private static final int LIMITE_RANKING_SERVICOS = 5;
+
+    private static final DateTimeFormatter FORMATADOR_CURTO = DateTimeFormatter.ofPattern("dd/MM");
+    private static final DateTimeFormatter FORMATADOR_COMPLETO = DateTimeFormatter.ofPattern(
+            "EEEE, d 'de' MMMM 'de' yyyy",
+            Locale.forLanguageTag("pt-BR")
+    );
 
     private final VendaRepository vendaRepository;
     private final MovimentacaoFinanceiraRepository movimentacaoRepository;
@@ -38,6 +58,7 @@ public class DashboardService {
         this.movimentacaoRepository = movimentacaoRepository;
     }
 
+    @Transactional(readOnly = true)
     public DashboardResumoResponseDto obterResumo(String periodo, LocalDate dataInicio, LocalDate dataFim) {
         IntervaloDashboardDto intervalo = calcularIntervalo(periodo, dataInicio, dataFim);
 
@@ -47,6 +68,7 @@ public class DashboardService {
         );
 
         List<PontoGraficoDto> faturamentoPorDia = criarSerie(intervalo);
+        Map<String, PontoGraficoDto> indicePontosPorDia = indexarSeriePorChave(faturamentoPorDia, intervalo.isPorHora());
         Map<String, Double> mapaCategorias = new HashMap<>();
         Map<String, Integer> mapaServicos = new HashMap<>();
 
@@ -61,7 +83,13 @@ public class DashboardService {
             descontosTotal += valorDesconto;
 
             LocalDateTime dataIndicador = venda.getDataPagamento() != null ? venda.getDataPagamento() : venda.getDataVenda();
-            adicionarValorNoGrafico(faturamentoPorDia, intervalo.isPorHora(), dataIndicador, valorVenda);
+            adicionarValorNoGrafico(
+                    faturamentoPorDia,
+                    indicePontosPorDia,
+                    intervalo.isPorHora(),
+                    dataIndicador,
+                    valorVenda
+            );
 
             if (venda.getItens() != null) {
                 for (ItemVenda item : venda.getItens()) {
@@ -69,42 +97,46 @@ public class DashboardService {
                     int quantidade = item.getQuantidade() != null ? item.getQuantidade() : 0;
 
                     Produto produto = item.getProduto();
-                    String categoria = item.getCategoriaSnapshot() != null ? item.getCategoriaSnapshot()
-                            : produto != null && produto.getCategoria() != null ? produto.getCategoria() : "Serviços";
+                    String categoria;
+                    if (item.getCategoriaSnapshot() != null && !item.getCategoriaSnapshot().isBlank()) {
+                        categoria = item.getCategoriaSnapshot();
+                    } else if (produto != null && produto.getCategoria() != null && !produto.getCategoria().isBlank()) {
+                        categoria = produto.getCategoria();
+                    } else {
+                        categoria = produto == null ? "Serviços" : CATEGORIA_PADRAO;
+                    }
 
                     String servico = item.getNomeSnapshot() != null ? item.getNomeSnapshot() : obterNomeServico(produto);
 
-                    double acumuladoCategoria = mapaCategorias.getOrDefault(categoria, 0.0);
-                    mapaCategorias.put(categoria, acumuladoCategoria + subtotalItem);
-
-                    int acumuladoServico = mapaServicos.getOrDefault(servico, 0);
-                    mapaServicos.put(servico, acumuladoServico + quantidade);
+                    mapaCategorias.merge(categoria, subtotalItem, Double::sum);
+                    mapaServicos.merge(servico, quantidade, Integer::sum);
                 }
             }
         }
 
         List<MovimentacaoFinanceira> listaReceitas = movimentacaoRepository
-                .findByTipoIgnoreCaseAndDataMovimentacaoBetween("RECEITA", intervalo.getInicio(), intervalo.getFim());
+                .findByTipoIgnoreCaseAndDataMovimentacaoBetween(TIPO_RECEITA, intervalo.getInicio(), intervalo.getFim());
         List<MovimentacaoFinanceira> listaDespesas = movimentacaoRepository
-                .findByTipoIgnoreCaseAndDataMovimentacaoBetween("DESPESA", intervalo.getInicio(), intervalo.getFim());
+                .findByTipoIgnoreCaseAndDataMovimentacaoBetween(TIPO_DESPESA, intervalo.getInicio(), intervalo.getFim());
 
         double totalReceitas = somarMovimentacoes(listaReceitas);
         double totalDespesas = somarMovimentacoes(listaDespesas);
         double resultadoFinanceiro = totalReceitas - totalDespesas;
         double ticketMedio = vendas.isEmpty() ? 0.0 : faturamentoTotal / vendas.size();
 
+        arredondarSerie(faturamentoPorDia);
         List<CategoriaValorDto> faturamentoPorCategoria = montarListaCategorias(mapaCategorias);
         List<ServicoRankingDto> servicosMaisVendidos = montarRankingServicos(mapaServicos);
 
         DashboardResumoResponseDto resumo = new DashboardResumoResponseDto();
         resumo.setIntervalo(intervalo);
-        resumo.setFaturamento(faturamentoTotal);
+        resumo.setFaturamento(arredondar(faturamentoTotal));
         resumo.setVendas(vendas.size());
-        resumo.setTicketMedio(ticketMedio);
-        resumo.setDescontos(descontosTotal);
-        resumo.setReceitas(totalReceitas);
-        resumo.setDespesas(totalDespesas);
-        resumo.setResultado(resultadoFinanceiro);
+        resumo.setTicketMedio(arredondar(ticketMedio));
+        resumo.setDescontos(arredondar(descontosTotal));
+        resumo.setReceitas(arredondar(totalReceitas));
+        resumo.setDespesas(arredondar(totalDespesas));
+        resumo.setResultado(arredondar(resultadoFinanceiro));
         resumo.setFaturamentoPorDia(faturamentoPorDia);
         resumo.setFaturamentoPorCategoria(faturamentoPorCategoria);
         resumo.setServicosMaisVendidos(servicosMaisVendidos);
@@ -114,7 +146,7 @@ public class DashboardService {
 
     private String obterNomeServico(Produto produto) {
         if (produto == null) {
-            return "Serviço não informado";
+            return SERVICO_PADRAO;
         }
         if (produto.getDescricao() != null && !produto.getDescricao().isBlank()) {
             return produto.getDescricao();
@@ -122,16 +154,15 @@ public class DashboardService {
         if (produto.getNome() != null && !produto.getNome().isBlank()) {
             return produto.getNome();
         }
-        return "Serviço não informado";
+        return SERVICO_PADRAO;
     }
 
     public IntervaloDashboardDto calcularIntervalo(String periodo, LocalDate dataInicio, LocalDate dataFim) {
-        if ("personalizado".equalsIgnoreCase(periodo)) {
+        String periodoNormalizado = periodo != null ? periodo.trim() : "";
+
+        if (PERIODO_PERSONALIZADO.equalsIgnoreCase(periodoNormalizado)) {
             if (dataInicio == null || dataFim == null || dataFim.isBefore(dataInicio)) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Informe um período personalizado válido."
-                );
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, MSG_PERIODO_INVALIDO);
             }
             LocalDateTime inicio = dataInicio.atStartOfDay();
             LocalDateTime fim = dataFim.atTime(23, 59, 59);
@@ -140,9 +171,9 @@ public class DashboardService {
         }
 
         int dias = 1;
-        if ("30dias".equalsIgnoreCase(periodo)) {
+        if (PERIODO_30_DIAS.equalsIgnoreCase(periodoNormalizado)) {
             dias = 30;
-        } else if ("7dias".equalsIgnoreCase(periodo)) {
+        } else if (PERIODO_7_DIAS.equalsIgnoreCase(periodoNormalizado)) {
             dias = 7;
         }
 
@@ -169,16 +200,12 @@ public class DashboardService {
             return pontos;
         }
 
-        DateTimeFormatter formatadorCurto = DateTimeFormatter.ofPattern("dd/MM");
-        Locale localeBr = Locale.forLanguageTag("pt-BR");
-        DateTimeFormatter formatadorCompleto = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM 'de' yyyy", localeBr);
-
         LocalDate atual = intervalo.getInicio().toLocalDate();
         LocalDate dataFinal = intervalo.getFim().toLocalDate();
 
         while (!atual.isAfter(dataFinal)) {
-            String nome = atual.format(formatadorCurto);
-            String rotuloCompleto = atual.format(formatadorCompleto);
+            String nome = atual.format(FORMATADOR_CURTO);
+            String rotuloCompleto = atual.format(FORMATADOR_COMPLETO);
             String chave = atual.toString();
             pontos.add(new PontoGraficoDto(nome, rotuloCompleto, 0.0, chave));
             atual = atual.plusDays(1);
@@ -187,8 +214,20 @@ public class DashboardService {
         return pontos;
     }
 
+    private Map<String, PontoGraficoDto> indexarSeriePorChave(List<PontoGraficoDto> pontos, boolean porHora) {
+        if (porHora) {
+            return Map.of();
+        }
+        Map<String, PontoGraficoDto> indice = new HashMap<>(pontos.size());
+        for (PontoGraficoDto ponto : pontos) {
+            indice.put(ponto.getChave(), ponto);
+        }
+        return indice;
+    }
+
     private void adicionarValorNoGrafico(
             List<PontoGraficoDto> pontos,
+            Map<String, PontoGraficoDto> indicePorChave,
             boolean porHora,
             LocalDateTime dataVenda,
             double valorVenda
@@ -198,20 +237,20 @@ public class DashboardService {
         }
 
         if (porHora) {
-            int hora = dataVenda.getHour();
-            if (hora >= 0 && hora < pontos.size()) {
-                PontoGraficoDto ponto = pontos.get(hora);
-                ponto.setValor(ponto.getValor() + valorVenda);
-            }
+            PontoGraficoDto ponto = pontos.get(dataVenda.getHour());
+            ponto.setValor(ponto.getValor() + valorVenda);
             return;
         }
 
-        String chaveDia = dataVenda.toLocalDate().toString();
+        PontoGraficoDto ponto = indicePorChave.get(dataVenda.toLocalDate().toString());
+        if (ponto != null) {
+            ponto.setValor(ponto.getValor() + valorVenda);
+        }
+    }
+
+    private void arredondarSerie(List<PontoGraficoDto> pontos) {
         for (PontoGraficoDto ponto : pontos) {
-            if (chaveDia.equals(ponto.getChave())) {
-                ponto.setValor(ponto.getValor() + valorVenda);
-                break;
-            }
+            ponto.setValor(arredondar(ponto.getValor()));
         }
     }
 
@@ -228,23 +267,33 @@ public class DashboardService {
     private List<CategoriaValorDto> montarListaCategorias(Map<String, Double> mapaCategorias) {
         List<CategoriaValorDto> lista = new ArrayList<>();
         for (Map.Entry<String, Double> entrada : mapaCategorias.entrySet()) {
-            lista.add(new CategoriaValorDto(entrada.getKey(), entrada.getValue()));
+            lista.add(new CategoriaValorDto(entrada.getKey(), arredondar(entrada.getValue())));
         }
-        lista.sort((a, b) -> Double.compare(b.getValor(), a.getValor()));
+        lista.sort(
+                Comparator.comparingDouble(CategoriaValorDto::getValor).reversed()
+                        .thenComparing(CategoriaValorDto::getNome, String.CASE_INSENSITIVE_ORDER)
+        );
         return lista;
     }
 
     private List<ServicoRankingDto> montarRankingServicos(Map<String, Integer> mapaServicos) {
         List<Map.Entry<String, Integer>> entradas = new ArrayList<>(mapaServicos.entrySet());
-        entradas.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
+        entradas.sort(
+                Comparator.<Map.Entry<String, Integer>>comparingInt(Map.Entry::getValue).reversed()
+                        .thenComparing(Map.Entry::getKey, String.CASE_INSENSITIVE_ORDER)
+        );
 
         List<ServicoRankingDto> ranking = new ArrayList<>();
-        int limite = Math.min(5, entradas.size());
+        int limite = Math.min(LIMITE_RANKING_SERVICOS, entradas.size());
         for (int i = 0; i < limite; i++) {
             Map.Entry<String, Integer> entrada = entradas.get(i);
             String id = entrada.getKey() + "-" + i;
             ranking.add(new ServicoRankingDto(id, entrada.getKey(), entrada.getValue()));
         }
         return ranking;
+    }
+
+    private double arredondar(double valor) {
+        return BigDecimal.valueOf(valor).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 }

@@ -1,6 +1,7 @@
 package school.sptech.glic.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import school.sptech.glic.dto.LancamentoFinanceiroRequestDto;
 import school.sptech.glic.dto.LancamentoFinanceiroResponseDto;
 import school.sptech.glic.entity.Despesa;
@@ -26,6 +27,7 @@ public class FinanceiroService {
         this.despesaRepository = despesaRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<LancamentoFinanceiroResponseDto> listarReceitas() {
         List<MovimentacaoFinanceira> receitas = movimentacaoRepository
                 .findByTipoIgnoreCaseOrderByDataMovimentacaoDesc("RECEITA");
@@ -50,6 +52,7 @@ public class FinanceiroService {
         return resposta;
     }
 
+    @Transactional(readOnly = true)
     public List<LancamentoFinanceiroResponseDto> listarDespesas() {
         List<Despesa> despesas = despesaRepository.findAllByOrderByDataVencimentoDesc();
 
@@ -81,6 +84,7 @@ public class FinanceiroService {
         return resposta;
     }
 
+    @Transactional
     public LancamentoFinanceiroResponseDto cadastrarReceita(LancamentoFinanceiroRequestDto dto) {
         LocalDateTime dataLancamento = dto.getData() != null ? dto.getData() : LocalDateTime.now();
 
@@ -108,6 +112,7 @@ public class FinanceiroService {
         );
     }
 
+    @Transactional
     public LancamentoFinanceiroResponseDto cadastrarDespesa(LancamentoFinanceiroRequestDto dto) {
         LocalDateTime dataLancamento = dto.getData() != null ? dto.getData() : LocalDateTime.now();
 
