@@ -159,7 +159,7 @@ export async function listarVendas() {
   return ((await dados(api.get("/vendas"))) || []).map(vendaDaApi);
 }
 
-/** Evento disparado quando uma venda ou um pagamento é registrado (o selo do menu se atualiza). */
+/** Evento disparado quando uma venda, um orçamento ou um pagamento muda (o selo do menu se atualiza). */
 export const EVENTO_VENDAS_ALTERADAS = "glic:vendas-alteradas";
 function avisarVendasAlteradas() {
   window.dispatchEvent(new Event(EVENTO_VENDAS_ALTERADAS));
@@ -172,9 +172,9 @@ export async function listarVendasAguardandoPagamento() {
     .sort((x, y) => String(y.data).localeCompare(String(x.data)));
 }
 
-/** Total de vendas registradas, pagas ou aguardando pagamento; orçamentos não contam (selo do menu lateral). */
+/** Total de registros da tela de Vendas: vendas pagas, aguardando pagamento e orçamentos (selo do menu lateral). */
 export async function contarVendasRegistradas() {
-  const lista = (await dados(api.get("/vendas", { params: { status: "FINALIZADA" } }))) || [];
+  const lista = (await dados(api.get("/vendas"))) || [];
   return lista.length;
 }
 
@@ -213,12 +213,14 @@ export async function salvarOrcamento(dadosOrcamento, usuario) {
   const resposta = dadosOrcamento.id
     ? await dados(api.put(`/vendas/orcamentos/${dadosOrcamento.id}`, corpo))
     : await dados(api.post("/vendas/orcamentos", corpo));
+  avisarVendasAlteradas();
   return vendaDaApi(resposta);
 }
 
 export async function excluirOrcamento(id, usuario) {
   validarUsuario(usuario);
   await api.delete(`/vendas/orcamentos/${id}`);
+  avisarVendasAlteradas();
 }
 
 // ---------- Registro da venda ----------

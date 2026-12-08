@@ -32,7 +32,7 @@ export default function MenuLateral({ aberto = false, onNavegar }) {
               <NavLink to={to} onClick={onNavegar} className={({ isActive }) => `menu-lateral__item${isActive || tambemAtivoEm.includes(pathname) ? " menu-lateral__item--ativo" : ""}`}>
                 <Icon aria-hidden="true" />
                 <span className="menu-lateral__rotulo">{label}</span>
-                {selo && totalVendas > 0 && <span className="menu-lateral__selo" title="Vendas registradas (pagas e aguardando pagamento)"><span className="menu-lateral__sr">, </span>{String(totalVendas).padStart(2, "0")}<span className="menu-lateral__sr"> vendas registradas</span></span>}
+                {selo && totalVendas > 0 && <span className="menu-lateral__selo" title="Registros em Vendas (vendas pagas, aguardando pagamento e orçamentos)"><span className="menu-lateral__sr">, </span>{String(totalVendas).padStart(2, "0")}<span className="menu-lateral__sr"> registros em vendas</span></span>}
               </NavLink>
             </li>
           ))}
