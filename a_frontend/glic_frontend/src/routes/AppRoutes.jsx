@@ -4,6 +4,7 @@ import { rotas } from "../constants/rotas";
 import RotaPrivada from "./RotaPrivada";
 import LayoutAutenticacao from "../components/layout/LayoutAutenticacao/LayoutAutenticacao";
 import LayoutInterno from "../components/layout/LayoutInterno/LayoutInterno";
+import Inicio from "../pages/Inicio/Inicio";
 import Login from "../pages/Login/Login";
 import Cadastro from "../pages/Cadastro/Cadastro";
 import Perfil from "../pages/Perfil/Perfil";
@@ -18,14 +19,16 @@ function TelaPendente({ titulo }) {
   return <section className="pagina-pendente" aria-labelledby="titulo-pendente"><h1 id="titulo-pendente">{titulo}</h1><p>A tela será implementada na próxima rodada.</p></section>;
 }
 
-function Inicio() {
-  const { usuario } = useAuth();
-  return <Navigate to={usuario ? rotas.dashboard : rotas.login} replace />;
+function RotaInicial() {
+  const { usuario, restaurando } = useAuth();
+  // Enquanto a sessão salva é restaurada, não mostra a tela inicial para quem já está logado.
+  if (restaurando) return null;
+  return usuario ? <Navigate to={rotas.dashboard} replace /> : <Inicio />;
 }
 
 export default function AppRoutes() {
   return <Routes>
-    <Route path="/" element={<Inicio />} />
+    <Route path="/" element={<RotaInicial />} />
     <Route element={<LayoutAutenticacao />}>
       <Route path={rotas.login} element={<Login />} />
       <Route path={rotas.cadastro} element={<Cadastro />} />

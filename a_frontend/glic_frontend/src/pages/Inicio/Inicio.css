@@ -1,0 +1,93 @@
+/* Tela inicial do sistema interno: duas telas de altura, paleta DSom (vermelho #D71920 + preto). */
+.inicio { --inicio-fundo: #0b0b0b; --inicio-texto: #FAFAF9; --inicio-texto-2: #a3a3a3; --margem: max(clamp(16px, 4vw, 56px), calc((100vw - 1440px) / 2)); --topo: 60px; --logo: 34px; background: var(--inicio-fundo); color: var(--inicio-texto); }
+.inicio :focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: 3px; }
+
+/* Botões compactos (36–40px) */
+.inicio-botao { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 32px; padding: .3rem .8rem; border-radius: 7px; font-size: .75rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.inicio-botao--primario { background: var(--cor-primaria); color: #fff; }
+.inicio-botao--primario:hover { background: var(--cor-primaria-escura); }
+.inicio-botao--fantasma { border: 1px solid rgba(255, 255, 255, .2); color: var(--inicio-texto); }
+.inicio-botao--fantasma:hover { border-color: rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .06); }
+.inicio-botao svg { transition: transform .2s ease; }
+.inicio-botao:hover svg { transform: translateX(2px); }
+.inicio-botao--cta { min-height: 36px; padding-inline: 1rem; }
+
+
+/* Topo */
+.inicio-topo { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: var(--topo); padding: 0 var(--margem); }
+/* O PNG da logo tem muita margem transparente (desenho em 169×53 de 180×142): a caixa recorta só o desenho. */
+.inicio-topo__marca { display: block; width: calc(var(--logo) * 169 / 53); height: var(--logo); overflow: hidden; }
+.inicio-topo__marca img { display: block; width: calc(var(--logo) * 180 / 53); height: calc(var(--logo) * 142 / 53); max-width: none; margin: calc(var(--logo) * -45 / 53) 0 0 calc(var(--logo) * -5 / 53); }
+.inicio-topo__acoes { display: flex; gap: .5rem; }
+
+/* Trilha de rolagem: 2 telas; o palco fica fixo enquanto a página rola */
+.inicio-trilha { height: 200vh; height: 200dvh; }
+.inicio-palco { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse 80% 60% at 50% 60%, #1c1c1c, var(--inicio-fundo) 70%); }
+.inicio-palco__brilho { position: absolute; left: 50%; bottom: 8%; z-index: -1; width: min(900px, 90vw); height: 30vh; border-radius: 50%; background: radial-gradient(ellipse, rgba(215, 25, 32, .22), transparent 70%); transform: translateX(-50%); filter: blur(24px); }
+
+/* Blocos que entram e saem conforme a fase (posição via "translate", animação via "transform") */
+.inicio-texto, .inicio-legenda, .inicio-final, .inicio-rolar { position: absolute; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .5s ease, transform .5s cubic-bezier(.2, .7, .2, 1); }
+.inicio-texto--visivel, .inicio-legenda--visivel, .inicio-final--visivel, .inicio-rolar--visivel { opacity: 1; pointer-events: auto; transform: none; }
+
+/* Layout padrão (celular / tablet em pé): texto no topo, carro abaixo */
+.inicio-texto { left: var(--margem); right: var(--margem); top: calc(var(--topo) + clamp(8px, 4vh, 40px)); display: grid; justify-items: start; gap: .5rem; max-width: 460px; transform: translateY(-12px); }
+.inicio-selo { padding: .2rem .6rem; border: 1px solid rgba(215, 25, 32, .45); border-radius: 999px; background: rgba(215, 25, 32, .1); color: #fca5a5; font-size: .625rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.inicio-texto h1 { font-size: clamp(1.25rem, .95rem + 1.8vw, 1.625rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.inicio-texto h1 span { color: #ff4d55; }
+.inicio-texto__apoio { color: var(--inicio-texto-2); font-size: .8125rem; line-height: 1.5; }
+.inicio-texto .inicio-botao--cta { margin-top: .25rem; }
+
+.inicio-legenda { left: 50%; top: calc(var(--topo) + clamp(12px, 4vh, 48px)); translate: -50% 0; white-space: nowrap; color: var(--inicio-texto-2); font-size: .6875rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; transform: translateY(8px); }
+
+.inicio-final { left: 50%; bottom: clamp(44px, 9vh, 96px); translate: -50% 0; display: grid; justify-items: center; gap: .625rem; width: max-content; max-width: calc(100% - 2 * var(--margem)); padding: .875rem 1.125rem; border: 1px solid rgba(255, 255, 255, .1); border-radius: 12px; background: rgba(20, 20, 20, .6); backdrop-filter: blur(14px); text-align: center; transform: translateY(16px); }
+.inicio-final h2 { font-size: clamp(.9375rem, .8rem + .5vw, 1.25rem); font-weight: 700; }
+.inicio-final__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+
+.inicio-rolar { left: 50%; bottom: 40px; translate: -50% 0; display: inline-flex; align-items: center; gap: .3rem; color: var(--inicio-texto-2); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.inicio-rolar svg { animation: inicio-quicar 1.6s ease-in-out infinite; }
+@keyframes inicio-quicar { 50% { transform: translateY(4px); } }
+
+.inicio-progresso { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, .06); }
+.inicio-progresso i { display: block; height: 100%; background: var(--cor-primaria); transform-origin: left; }
+.inicio-credito { position: absolute; left: var(--margem); right: var(--margem); bottom: 8px; z-index: 2; color: rgba(250, 250, 249, .35); font-size: .625rem; line-height: 1.3; text-align: center; }
+.inicio-credito a { color: inherit; }
+
+@media (max-width: 479px) {
+  .inicio { --logo: 30px; }
+  .inicio-topo .inicio-botao--fantasma { display: none; }
+}
+
+/* Telas largas (desktop, notebook, tablet/celular deitado): texto à esquerda, carro à direita.
+   A mesma regra (proporção ≥ 5:4 e largura ≥ 640px) está em Carro3D.jsx. */
+@media (min-aspect-ratio: 5/4) and (min-width: 640px) {
+  .inicio-texto, .inicio-final { left: var(--margem); right: auto; top: 50%; bottom: auto; translate: 0 -50%; max-width: min(30vw, 400px); }
+  .inicio-texto { gap: clamp(.4rem, .25rem + .45vw, .75rem); }
+  .inicio-texto h1 { font-size: clamp(1.125rem, .6rem + 1.5vw, 2.25rem); }
+  .inicio-texto__apoio { font-size: clamp(.75rem, .65rem + .25vw, .9375rem); }
+  .inicio-final { justify-items: start; width: auto; text-align: left; }
+  .inicio-final__acoes { justify-content: flex-start; }
+  .inicio-rolar { bottom: 28px; }
+  .inicio-credito { left: auto; text-align: right; }
+}
+
+/* Telas baixas (celular deitado, notebook com zoom) */
+@media (max-height: 520px) {
+  .inicio { --topo: 52px; --logo: 28px; }
+  .inicio-selo { display: none; }
+  .inicio-texto h1 { font-size: clamp(1rem, .75rem + 1.2vw, 1.25rem); }
+  .inicio-texto__apoio { font-size: .75rem; }
+  .inicio-rolar { bottom: 22px; }
+  .inicio-final { padding: .875rem 1.125rem; }
+}
+
+/* Telas grandes (Full HD em diante) */
+@media (min-width: 1600px) and (min-height: 800px) {
+  .inicio { --topo: 68px; --logo: 40px; }
+  .inicio-botao { min-height: 36px; padding-inline: 1rem; font-size: .8125rem; }
+  .inicio-botao--cta { min-height: 40px; padding-inline: 1.2rem; font-size: .875rem; }
+  .inicio-selo { font-size: .6875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio *, .inicio *::before, .inicio *::after { animation: none !important; transition-duration: .01ms !important; }
+}

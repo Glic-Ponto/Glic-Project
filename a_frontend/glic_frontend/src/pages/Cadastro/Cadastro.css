@@ -1,11 +1,16 @@
-.pagina-cadastro { width: 100%; max-width: 760px; margin: 0 auto; padding: clamp(24px, 5vh, 48px) var(--espaco-conteudo-x) var(--espaco-24); }
-.pagina-cadastro h1 { text-align: center; }
-.pagina-cadastro__formulario { display: grid; gap: var(--espaco-16); width: 100%; margin: var(--espaco-32) auto 0; }
-.pagina-cadastro__acao { display: grid; justify-items: center; gap: var(--espaco-12); margin-top: var(--espaco-16); }
-.pagina-cadastro__acao .ui-botao { min-width: 176px; }
-.pagina-cadastro__login { color: var(--cor-texto-secundario); font-size: var(--texto-legenda-tamanho); text-align: center; }
-.pagina-cadastro__login a { color: var(--cor-primaria); font-weight: 600; text-decoration: none; }
-.pagina-cadastro__login a:hover { text-decoration: underline; }
-.pagina-cadastro__login a:focus-visible { outline-color: var(--cor-primaria); }
-@media (min-width: 768px) { .pagina-cadastro { padding-inline: var(--espaco-48); } }
-@media (max-width: 479px) { .pagina-cadastro__acao, .pagina-cadastro__acao .ui-botao { width: 100%; } }
+.pagina-cadastro { width: 100%; }
+.pagina-cadastro__senhas { display: grid; gap: var(--espaco-12); }
+.pagina-cadastro__senha { display: grid; gap: var(--espaco-8); align-content: start; }
+.pagina-cadastro__forca { display: grid; gap: .35rem; animation: cadastro-surgir .3s ease both; }
+.pagina-cadastro__forca-barras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pagina-cadastro__forca-barras span { height: 4px; border-radius: 2px; background: #E7E5E4; transition: background .3s ease; }
+.pagina-cadastro__forca small { color: var(--cor-texto-secundario); font-size: .75rem; }
+.pagina-cadastro__forca--1 span:nth-child(-n+1),
+.pagina-cadastro__forca--2 span:nth-child(-n+2),
+.pagina-cadastro__forca--3 span:nth-child(-n+3),
+.pagina-cadastro__forca--4 span:nth-child(-n+4) { background: var(--forca-cor); }
+.pagina-cadastro__forca--fraca { --forca-cor: var(--cor-erro); }
+.pagina-cadastro__forca--media { --forca-cor: var(--cor-alerta); }
+.pagina-cadastro__forca--boa { --forca-cor: #4d7c0f; }
+.pagina-cadastro__forca--forte { --forca-cor: var(--cor-sucesso); }
+@keyframes cadastro-surgir { from { opacity: 0; transform: translateY(-4px); } }
