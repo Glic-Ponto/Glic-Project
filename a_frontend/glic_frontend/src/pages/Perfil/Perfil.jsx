@@ -11,7 +11,7 @@ import DialogoVenda from "../../components/vendas/DialogoVenda";
 import "./Perfil.css";
 
 export default function Perfil() {
-  const { usuario, atualizarPerfil, alterarSenha } = useAuth();
+  const { usuario, atualizarPerfil, alterarSenha, revalidarPerfil } = useAuth();
   const location = useLocation();
   const [dados, setDados] = useState({ nome: usuario?.nome || "", email: usuario?.email || "" });
   const [senhas, setSenhas] = useState({ atual: "", nova: "", confirmar: "" });
@@ -26,6 +26,7 @@ export default function Perfil() {
   const [carregandoSenha, setCarregandoSenha] = useState(false);
   const [mensagemFoto, setMensagemFoto] = useState("");
   const [tipoFoto, setTipoFoto] = useState("sucesso");
+  const [carregandoFoto, setCarregandoFoto] = useState(false);
   const [confirmarRemocao, setConfirmarRemocao] = useState(false);
   const [removendoFoto, setRemovendoFoto] = useState(false);
   const nomeRef = useRef(null);
@@ -40,6 +41,21 @@ export default function Perfil() {
     setDados({ nome: usuario?.nome || "", email: usuario?.email || "" });
     setFoto(usuario?.foto || "");
   }, [usuario]);
+
+  useEffect(() => {
+    let ativo = true;
+    setCarregandoDados(true);
+    revalidarPerfil().then((atual) => {
+      if (!ativo) return;
+      setDados({ nome: atual.nome || "", email: atual.email || "" });
+      setFoto(atual.foto || "");
+    }).catch((erro) => {
+      if (!ativo) return;
+      setTipoDados("erro");
+      setMensagemDados(erro.message || textos.comuns.erroConexao);
+    }).finally(() => { if (ativo) setCarregandoDados(false); });
+    return () => { ativo = false; };
+  }, [revalidarPerfil]);
 
   useEffect(() => {
     if (location.hash === "#seguranca") {
@@ -113,8 +129,17 @@ export default function Perfil() {
   function selecionarFoto(evento) {
     const arquivo = evento.target.files?.[0];
     if (!arquivo) return;
+    const formatosPermitidos = ["image/jpeg", "image/png", "image/webp"];
+    if (!formatosPermitidos.includes(arquivo.type) || arquivo.size > 2 * 1024 * 1024) {
+      setTipoFoto("erro");
+      setMensagemFoto("Escolha uma imagem JPG, PNG ou WebP de até 2 MB.");
+      evento.target.value = "";
+      return;
+    }
+    setCarregandoFoto(true);
     const leitor = new FileReader();
-    leitor.onload = () => setFoto(String(leitor.result || ""));
+    leitor.onload = () => { setFoto(String(leitor.result || "")); setMensagemFoto("Imagem selecionada. Salve as informações pessoais para persistir a foto."); setTipoFoto("sucesso"); setCarregandoFoto(false); };
+    leitor.onerror = () => { setMensagemFoto("Não foi possível ler a imagem selecionada."); setTipoFoto("erro"); setCarregandoFoto(false); };
     leitor.readAsDataURL(arquivo);
   }
 
@@ -149,7 +174,7 @@ export default function Perfil() {
           <div className="perfil-identificacao__dados"><h2 id="perfil-identificacao-titulo">{usuario?.nome || ""}</h2><p>{usuario?.perfil || ""}</p></div>
           <div className="perfil-identificacao__acoes">
             <input ref={inputFotoRef} className="perfil-identificacao__arquivo" id="perfil-foto" type="file" accept="image/*" onChange={selecionarFoto} aria-label={textos.perfil.alterarFoto} />
-            <Botao variante="secundario" onClick={() => inputFotoRef.current?.click()}>{textos.perfil.alterarFoto}</Botao>
+            <Botao variante="secundario" onClick={() => inputFotoRef.current?.click()} desabilitado={carregandoFoto}>{textos.perfil.alterarFoto}</Botao>
             <Botao variante="terciario" onClick={removerFoto} desabilitado={!foto || removendoFoto}>{textos.perfil.removerFoto}</Botao>
           </div>
         </div>

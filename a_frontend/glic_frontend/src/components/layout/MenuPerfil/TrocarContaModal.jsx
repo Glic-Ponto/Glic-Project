@@ -34,7 +34,7 @@ export default function TrocarContaModal({ onFechar }) {
     if (!senha) { setErro("Informe a senha da conta selecionada."); return; }
     setEntrando(true); setErro("");
     try {
-      const novaConta = await trocarConta(selecionada.email, senha);
+      const novaConta = await trocarConta(selecionada.email, senha, selecionada.id);
       if (novaConta.id !== selecionada.id) throw new Error("Não foi possível confirmar a conta selecionada.");
       setSenha(""); onFechar(); navigate(rotas.dashboard, { replace: true });
     } catch (falha) { setErro(falha.message || "Não foi possível entrar nesta conta."); }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Car, Check, Minus, Pencil, Plus, Search, SlidersHorizontal, StickyNote, Trash2, User, Wrench } from "lucide-react";
-import { codigoProduto, salvarOrcamento } from "../../services/vendasService";
+import { codigoProduto, salvarOrcamento, salvarRascunho } from "../../services/vendasService";
 import { moeda } from "./pagamento";
 import { IconeProduto, centavos, iconesServico, lerValor, normalizar, novoId } from "./utilitarios";
 import ModalCliente from "./ModalCliente";
@@ -83,13 +83,14 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
   }
 
   // ----- Orçamento -----
-  async function salvar() {
+  async function salvar(tipo = "orcamento") {
     if (salvando) return;
     setSalvando(true); limparMensagem();
     try {
-      const orcamento = await salvarOrcamento({ id: estado.orcamentoId, cliente: estado.cliente, veiculo: estado.veiculo, itens, desconto: totais.desconto, observacao: estado.observacao }, usuario);
+      const operacao = tipo === "rascunho" ? salvarRascunho : salvarOrcamento;
+      const orcamento = await operacao({ id: estado.orcamentoId, cliente: estado.cliente, veiculo: estado.veiculo, itens, desconto: totais.desconto, observacao: estado.observacao }, usuario);
       atualizar({ orcamentoId: orcamento.id });
-      setMensagem({ tipo: "sucesso", texto: "Orçamento " + orcamento.id + " salvo. Ele aparece em Vendas como “Orçamento”." });
+      setMensagem({ tipo: "sucesso", texto: (tipo === "rascunho" ? "Rascunho " : "Orçamento ") + orcamento.id + " salvo no banco de dados." });
     } catch (erro) {
       setMensagem({ tipo: "erro", texto: erro.message });
     } finally {
@@ -256,7 +257,8 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
       {mensagem && <p className={"vd-aviso vd-aviso--" + mensagem.tipo} role={mensagem.tipo === "erro" ? "alert" : "status"}>{mensagem.texto}</p>}
       <div className="nv-resumo__acoes">
         <button type="button" className="vd-botao vd-botao--primario vd-botao--bloco" disabled={Boolean(pendencia) || carregando} onClick={() => { limparMensagem(); atualizar(atual => ({ etapa: 2, pagamento: { ...atual.pagamento, confirmado: false } })); }}><ArrowRight size={18} aria-hidden="true" />Ir para pagamento</button>
-        <button type="button" className="vd-botao vd-botao--contorno vd-botao--bloco" disabled={Boolean(pendencia) || salvando} onClick={salvar}>{salvando ? "Salvando…" : estado.orcamentoId ? "Atualizar orçamento" : "Salvar orçamento"}</button>
+        <button type="button" className="vd-botao vd-botao--contorno vd-botao--bloco" disabled={Boolean(pendencia) || salvando} onClick={() => salvar("orcamento")}>{salvando ? "Salvando…" : estado.orcamentoId ? "Atualizar orçamento" : "Salvar orçamento"}</button>
+        <button type="button" className="vd-botao vd-botao--contorno vd-botao--bloco" disabled={salvando} onClick={() => salvar("rascunho")}>Salvar rascunho</button>
         {pendencia && <p className="nv-resumo__pendencia">{pendencia}</p>}
       </div>
     </aside>

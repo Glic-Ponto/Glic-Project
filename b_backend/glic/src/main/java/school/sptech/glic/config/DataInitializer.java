@@ -2,6 +2,8 @@ package school.sptech.glic.config;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.transaction.annotation.Transactional;
 import school.sptech.glic.entity.Despesa;
 import school.sptech.glic.entity.EntradaEstoque;
 import school.sptech.glic.entity.ItemVenda;
@@ -21,6 +23,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Configuration
+@ConditionalOnProperty(name = "glic.seed.enabled", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
 
     private final UsuarioRepository usuarioRepository;
@@ -47,11 +50,8 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     @Override
+    @Transactional
     public void run(String... args) {
-        if (usuarioRepository.count() > 0 || vendaRepository.count() > 0) {
-            return;
-        }
-
         LocalDate hoje = LocalDate.now();
         LocalDateTime agora = LocalDateTime.now();
 
@@ -59,20 +59,31 @@ public class DataInitializer implements CommandLineRunner {
         Usuario gestor = new Usuario("Cláudio Gestor", "gestor@glic.local", "Glic123!", "GERENTE", true, agora.minusDays(30));
         Usuario funcionario = new Usuario("Vânia Funcionária", "funcionario@glic.local", "Glic123!", "FUNCIONARIO", true, agora.minusDays(25));
         Usuario admin = new Usuario("Administrador GLIC", "admin@glic.local", "Glic123!", "ADMIN", true, agora.minusDays(60));
-        usuarioRepository.saveAll(List.of(gestor, funcionario, admin));
+        gestor = usuarioExistenteOuNovo(gestor);
+        funcionario = usuarioExistenteOuNovo(funcionario);
+        admin = usuarioExistenteOuNovo(admin);
 
         // 2. Popular tabela PRODUTO
         Produto pelicula = new Produto("Película automotiva", "Instalação de insulfilm", "Películas", "Glic", "3M Auto Film", 180.0, 12, 3, "un.", null, true);
         Produto multimidia = new Produto("Central multimídia", "Instalação de multimídia", "Multimídia", "Universal", "Pioneer Distribuidora", 890.0, 5, 2, "un.", null, true);
         Produto cameraRe = new Produto("Câmera de ré", "Instalação de acessórios", "Acessórios", "Universal", "TechCar Acessórios", 220.0, 4, 3, "un.", null, true);
         Produto sensor = new Produto("Sensor de estacionamento", "Instalação de acessórios", "Acessórios", "Universal", null, 160.0, 6, 2, "un.", null, true);
-        produtoRepository.saveAll(List.of(pelicula, multimidia, cameraRe, sensor));
+        Produto baixo = new Produto("Alto-falante compacto", "Som automotivo", "Áudio", "Universal", "Distribuidora de áudio", 145.0, 2, 3, "un.", null, true);
+        Produto esgotado = new Produto("Módulo amplificador", "Amplificação", "Áudio", "Universal", null, 490.0, 0, 2, "un.", null, true);
+        pelicula = produtoExistenteOuNovo(pelicula);
+        multimidia = produtoExistenteOuNovo(multimidia);
+        cameraRe = produtoExistenteOuNovo(cameraRe);
+        sensor = produtoExistenteOuNovo(sensor);
+        baixo = produtoExistenteOuNovo(baixo);
+        esgotado = produtoExistenteOuNovo(esgotado);
 
         // 3. Popular tabela ENTRADA_ESTOQUE
         EntradaEstoque entrada1 = new EntradaEstoque(pelicula, hoje.atTime(8, 30), 10, 95.0, "3M Auto Film", "Reposição de bobinas G20");
         EntradaEstoque entrada2 = new EntradaEstoque(multimidia, hoje.minusDays(3).atTime(10, 0), 5, 520.0, "Pioneer Distribuidora", "Centrais multimídia 9 pol");
         EntradaEstoque entrada3 = new EntradaEstoque(cameraRe, hoje.minusDays(7).atTime(14, 0), 6, 110.0, "TechCar Acessórios", "Câmeras de ré HD");
-        entradaEstoqueRepository.saveAll(List.of(entrada1, entrada2, entrada3));
+        if (!entradaEstoqueRepository.existsByObservacao(entrada1.getObservacao())) entradaEstoqueRepository.save(entrada1);
+        if (!entradaEstoqueRepository.existsByObservacao(entrada2.getObservacao())) entradaEstoqueRepository.save(entrada2);
+        if (!entradaEstoqueRepository.existsByObservacao(entrada3.getObservacao())) entradaEstoqueRepository.save(entrada3);
 
         // 4. Popular tabelas VENDA, ITEM_VENDA e MOVIMENTACAO_FINANCEIRA (RECEITA)
         registrarVendaInicial(funcionario, hoje.atTime(9, 30), 10.0, "PIX", "Aplicação película + câmera", List.of(
@@ -105,6 +116,16 @@ public class DataInitializer implements CommandLineRunner {
         registrarDespesaInicial("Conta de energia elétrica da oficina", "Infraestrutura", "Enel SP", 450.0, "PIX", "PAGA", hoje.minusDays(12).atTime(9, 0));
     }
 
+    private Usuario usuarioExistenteOuNovo(Usuario candidato) {
+        return usuarioRepository.findByEmailIgnoreCase(candidato.getEmail())
+                .orElseGet(() -> usuarioRepository.save(candidato));
+    }
+
+    private Produto produtoExistenteOuNovo(Produto candidato) {
+        return produtoRepository.findFirstByNomeIgnoreCase(candidato.getNome())
+                .orElseGet(() -> produtoRepository.save(candidato));
+    }
+
     private ItemVenda criarItem(Produto produto, int quantidade, double precoUnitario) {
         ItemVenda item = new ItemVenda();
         item.setProduto(produto);
@@ -123,6 +144,7 @@ public class DataInitializer implements CommandLineRunner {
             String observacao,
             List<ItemVenda> itens
     ) {
+        if (vendaRepository.existsByObservacao(observacao)) return;
         double subtotal = 0.0;
         Venda venda = new Venda();
         venda.setUsuario(usuario);
@@ -161,6 +183,7 @@ public class DataInitializer implements CommandLineRunner {
             String status,
             LocalDateTime data
     ) {
+        if (despesaRepository.existsByObservacao(descricao)) return;
         MovimentacaoFinanceira mov = new MovimentacaoFinanceira(
                 null,
                 "DESPESA",

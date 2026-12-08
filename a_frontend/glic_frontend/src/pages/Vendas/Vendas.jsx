@@ -56,6 +56,8 @@ export default function Vendas() {
       if (!ativo) return;
       setVendas(resultado.vendas);
       setServidorDisponivel(resultado.servidorDisponivel);
+    }).catch(erro => {
+      if (ativo) { setVendas([]); setServidorDisponivel(false); setMensagem({ tipo: "erro", texto: erro.message }); }
     }).finally(() => { if (ativo) setCarregando(false); });
     return () => { ativo = false; };
   }, [recarregar]);
@@ -99,7 +101,7 @@ export default function Vendas() {
       {vendedor && <Link className="vd-botao vd-botao--primario" to={rotas.novaVenda}><Plus size={18} aria-hidden="true" />Nova venda</Link>}
     </header>
 
-    {!servidorDisponivel && !carregando && <div className="vd-aviso vd-aviso--erro" role="alert"><CircleAlert size={18} aria-hidden="true" /><span>Não foi possível carregar as vendas do servidor. Exibindo apenas os registros deste navegador. <button type="button" className="vendas__link" onClick={() => setRecarregar(n => n + 1)}>Tentar novamente</button></span></div>}
+    {!servidorDisponivel && !carregando && <div className="vd-aviso vd-aviso--erro" role="alert"><CircleAlert size={18} aria-hidden="true" /><span>Não foi possível carregar as vendas do servidor. <button type="button" className="vendas__link" onClick={() => setRecarregar(n => n + 1)}>Tentar novamente</button></span></div>}
     {mensagem && <p className={"vd-aviso vd-aviso--" + mensagem.tipo} role={mensagem.tipo === "erro" ? "alert" : "status"}>{mensagem.texto}</p>}
 
     <div className="vd-cartao vendas__painel">
@@ -116,6 +118,7 @@ export default function Vendas() {
             <option value="finalizada">Pagamento realizado</option>
             <option value="aguardando_pagamento">Aguardando pagamento</option>
             <option value="orcamento">Orçamentos</option>
+            <option value="rascunho">Rascunhos</option>
           </select>
         </label>
         <label className="vd-campo vendas__filtro">
@@ -149,6 +152,8 @@ export default function Vendas() {
           <tbody>
             {filtradas.slice(0, limite).map(venda => {
               const orcamento = ehOrcamento(venda);
+              const rascunho = statusVenda(venda) === "rascunho";
+              const editavel = orcamento || rascunho;
               const cliente = nomeCliente(venda);
               const veiculo = textoVeiculo(venda.veiculo, { comPlaca: true });
               const qtd = quantidadeItens(venda);
@@ -156,16 +161,15 @@ export default function Vendas() {
                 <td data-rotulo="Pedido"><strong className="vendas__pedido">{venda.numero || venda.id}</strong><small>{dataHora(venda.data)}</small></td>
                 <td data-rotulo="Cliente"><span className={cliente ? "" : "vendas__vazio-texto"}>{cliente || "Cliente não informado"}</span>{veiculo && <small>{veiculo}</small>}</td>
                 <td data-rotulo="Itens"><span>{qtd} {qtd === 1 ? "item" : "itens"}</span><small className="vendas__itens-nomes">{(venda.itens || []).map(i => i.nome).join(", ")}</small></td>
-                <td data-rotulo="Pagamento">{orcamento ? <span className="vendas__vazio-texto">—</span> : formaCurta(venda)}</td>
+                <td data-rotulo="Pagamento">{editavel ? <span className="vendas__vazio-texto">—</span> : formaCurta(venda)}</td>
                 <td data-rotulo="Total" className="vendas__num"><strong>{moeda(venda.total)}</strong>{venda.desconto > 0 && <small className="vd-desconto">− {moeda(venda.desconto)}</small>}</td>
                 <td data-rotulo="Status">
                   <span className={"vd-selo " + classeStatus(venda)}>{rotuloStatus(venda)}</span>
-                  {venda.origem === "local" && <small className="vendas__origem" title="Registro salvo somente neste navegador">Neste navegador</small>}
                 </td>
                 <td className="vendas__acoes">
-                  <button type="button" className="vd-botao vd-botao--contorno vd-botao--pequeno" onClick={() => setDocumento(venda)} aria-label={(orcamento ? "Ver orçamento " : "Ver comprovante do pedido ") + (venda.numero || venda.id)}><FileText size={16} aria-hidden="true" />{orcamento ? "Orçamento" : "Comprovante"}</button>
+                  {!rascunho && <button type="button" className="vd-botao vd-botao--contorno vd-botao--pequeno" onClick={() => setDocumento(venda)} aria-label={(orcamento || statusVenda(venda) === "aguardando_pagamento" ? "Ver orçamento " : "Ver comprovante do pedido ") + (venda.numero || venda.id)}><FileText size={16} aria-hidden="true" />{orcamento || statusVenda(venda) === "aguardando_pagamento" ? "Orçamento" : "Comprovante"}</button>}
                   {statusVenda(venda) === "aguardando_pagamento" && vendedor && <button type="button" className="vd-botao vd-botao--escuro vd-botao--pequeno" onClick={() => { setMensagem(null); setPagando(venda); }} aria-label={"Registrar pagamento do pedido " + (venda.numero || venda.id)}><CircleDollarSign size={16} aria-hidden="true" />Registrar pagamento</button>}
-                  {orcamento && vendedor && <>
+                  {editavel && vendedor && <>
                     <button type="button" className="vd-botao vd-botao--escuro vd-botao--pequeno" onClick={() => navigate(rotas.novaVenda + "?orcamento=" + encodeURIComponent(venda.id))}><Pencil size={16} aria-hidden="true" />Retomar</button>
                     <button type="button" className="vd-icone-botao" aria-label={"Excluir orçamento " + venda.id} onClick={() => setExclusao(venda)}><Trash2 size={16} aria-hidden="true" /></button>
                   </>}
@@ -180,8 +184,8 @@ export default function Vendas() {
     </div>
 
     {documento && <ModalDocumento venda={documento} onFechar={() => setDocumento(null)} estadoImpressao={{ origemVendas: contextoAtual }} />}
-    {pagando && <ModalPagamento venda={pagando} usuario={usuario} onFechar={() => setPagando(null)} onConcluir={() => pagamentoRegistrado(pagando)} />}
-    {exclusao && <ModalVenda titulo="Excluir orçamento?" descricao={"O orçamento " + exclusao.id + " será removido deste navegador. Essa ação não pode ser desfeita."} onFechar={() => setExclusao(null)}>
+    {pagando && <ModalPagamento venda={pagando} usuario={usuario} onFechar={() => setPagando(null)} onConcluir={pagamentoRegistrado} />}
+    {exclusao && <ModalVenda titulo="Excluir registro?" descricao={"O registro " + exclusao.id + " será removido do banco de dados. Essa ação não pode ser desfeita."} onFechar={() => setExclusao(null)}>
       <div className="vd-modal__acoes">
         <button type="button" className="vd-botao vd-botao--contorno" data-autofoco onClick={() => setExclusao(null)}>Cancelar</button>
         <button type="button" className="vd-botao vd-botao--primario" onClick={confirmarExclusao}>Excluir orçamento</button>

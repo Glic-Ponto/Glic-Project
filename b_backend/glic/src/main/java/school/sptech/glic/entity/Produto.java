@@ -41,7 +41,7 @@ public class Produto {
 
     @NotNull
     @PositiveOrZero
-    @Column(name = "preco_venda", nullable = false)
+    @Column(name = "preco_venda", nullable = false, columnDefinition = "decimal(10,2)")
     private Double precoVenda;
 
     @NotNull

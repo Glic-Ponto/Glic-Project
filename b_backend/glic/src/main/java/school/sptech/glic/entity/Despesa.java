@@ -40,7 +40,7 @@ public class Despesa {
 
     @NotNull
     @PositiveOrZero
-    @Column(name = "valor", nullable = false)
+    @Column(name = "valor", nullable = false, columnDefinition = "decimal(10,2)")
     private Double valor;
 
     @NotBlank

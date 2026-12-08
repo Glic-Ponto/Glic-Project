@@ -9,10 +9,10 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 public class ItemVendaRequestDto {
 
-    @Schema(description = "Identificador do produto no front-end. Atualmente não é usado; o produto é localizado pelo nome", example = "1")
+    @Schema(description = "Identificador real do produto no banco", example = "1")
     private String produtoId;
 
-    @Schema(description = "Nome do produto. Se não existir, é cadastrado automaticamente", example = "Película automotiva")
+    @Schema(description = "Nome do produto exibido pelo cliente; o produto é localizado pelo ID", example = "Película automotiva")
     @NotBlank(message = "O nome do item é obrigatório")
     private String nome;
 
@@ -36,6 +36,9 @@ public class ItemVendaRequestDto {
     @NotNull(message = "O preço é obrigatório")
     @PositiveOrZero(message = "O preço não pode ser negativo")
     private Double preco;
+    private String tipo;
+    private String detalhe;
+    private String configuracaoValor;
 
     public ItemVendaRequestDto() {
     }
@@ -103,4 +106,10 @@ public class ItemVendaRequestDto {
     public void setPreco(Double preco) {
         this.preco = preco;
     }
+    public String getTipo() { return tipo; }
+    public void setTipo(String valor) { tipo = valor; }
+    public String getDetalhe() { return detalhe; }
+    public void setDetalhe(String valor) { detalhe = valor; }
+    public String getConfiguracaoValor() { return configuracaoValor; }
+    public void setConfiguracaoValor(String valor) { configuracaoValor = valor; }
 }

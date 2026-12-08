@@ -140,8 +140,8 @@ export default function NovaVenda() {
     setAviso("");
     setPrevia(false);
     setEstado(estadoInicial());
-    proximoNumeroPedido().then(setNumero);
-    listarProdutos().then(lista => setProdutos(lista.map(p => ({ ...p })))).catch(() => {});
+    proximoNumeroPedido().then(setNumero).catch(erro => setErroCarga(erro.message));
+    listarProdutos().then(lista => setProdutos(lista.map(p => ({ ...p })))).catch(erro => setErroCarga(erro.message));
   }, []);
 
   // Clicar de novo em "Nova venda" (menu ou botão) estando nesta tela também reinicia a venda.

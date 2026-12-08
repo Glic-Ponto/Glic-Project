@@ -48,7 +48,12 @@ export default function EtapaPagamento({ estado, atualizar, usuario, numero, tot
         observacao: estado.observacao,
         pagamento: { forma: pagamento.forma, parcelas: pagamento.parcelas, confirmado }
       }, usuario);
-      listarProdutos().then(lista => onProdutos(lista.map(p => ({ ...p })))).catch(() => {});
+      try {
+        const lista = await listarProdutos();
+        onProdutos(lista.map(p => ({ ...p })));
+      } catch (falhaEstoque) {
+        venda.aviso = [venda.aviso, "A venda foi registrada, mas o estoque não pôde ser atualizado na tela: " + falhaEstoque.message].filter(Boolean).join(" ");
+      }
       atualizar({ concluida: venda, etapa: 3 });
     } catch (falha) {
       setErro(falha.message || "Não foi possível registrar a venda.");

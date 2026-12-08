@@ -7,6 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 import school.sptech.glic.dto.ProdutoRequestDto;
 import school.sptech.glic.dto.ProdutoResponseDto;
 import school.sptech.glic.service.ProdutoService;
+import school.sptech.glic.repository.UsuarioRepository;
+import school.sptech.glic.repository.AjusteEstoqueRepository;
+import school.sptech.glic.entity.Usuario;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -17,10 +22,14 @@ class ProdutoServiceIntegrationTest {
 
     @Autowired
     private ProdutoService produtoService;
+    @Autowired private UsuarioRepository usuarios;
+    @Autowired private AjusteEstoqueRepository ajustes;
 
     @Test
     void cadastraEAtualizaFornecedorSemAlterarDemaisDados() {
         ProdutoRequestDto cadastro = produto("  Glic Distribuidora  ");
+        cadastro.setUsuarioId(usuario());
+        cadastro.setChaveOperacao(UUID.randomUUID().toString());
         ProdutoResponseDto salvo = produtoService.cadastrar(cadastro);
 
         assertEquals("Glic Distribuidora", salvo.getFornecedor());
@@ -28,18 +37,28 @@ class ProdutoServiceIntegrationTest {
         assertEquals(199.90, salvo.getPreco());
 
         ProdutoRequestDto edicao = produto("Distribuidora Central");
+        edicao.setUsuarioId(cadastro.getUsuarioId());
+        edicao.setChaveOperacao(UUID.randomUUID().toString());
         ProdutoResponseDto atualizado = produtoService.atualizar(salvo.getId(), edicao);
 
         assertEquals("Distribuidora Central", atualizado.getFornecedor());
         assertEquals(salvo.getQuantidade(), atualizado.getQuantidade());
         assertEquals(salvo.getPreco(), atualizado.getPreco());
         assertEquals("Produto de teste", produtoService.buscar(salvo.getId()).getNome());
+        assertEquals(1, ajustes.findByProdutoIdProduto(salvo.getId()).size());
     }
 
     @Test
     void permiteProdutoSemFornecedor() {
-        ProdutoResponseDto salvo = produtoService.cadastrar(produto("   "));
+        ProdutoRequestDto dto = produto("   ");
+        dto.setUsuarioId(usuario());
+        dto.setChaveOperacao(UUID.randomUUID().toString());
+        ProdutoResponseDto salvo = produtoService.cadastrar(dto);
         assertNull(salvo.getFornecedor());
+    }
+
+    private Integer usuario() {
+        return usuarios.save(new Usuario("Operador Estoque", UUID.randomUUID() + "@teste.local", "teste", "FUNCIONARIO", true, LocalDateTime.now())).getIdUsuario();
     }
 
     private ProdutoRequestDto produto(String fornecedor) {

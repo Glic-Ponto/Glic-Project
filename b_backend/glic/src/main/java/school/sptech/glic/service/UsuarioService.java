@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import school.sptech.glic.dto.UsuarioAtualizacaoRequestDto;
+import school.sptech.glic.dto.UsuarioAdminAtualizacaoRequestDto;
+import school.sptech.glic.dto.UsuarioAdminCadastroRequestDto;
 import school.sptech.glic.dto.UsuarioCadastroRequestDto;
 import school.sptech.glic.dto.UsuarioLoginRequestDto;
 import school.sptech.glic.dto.UsuarioResponseDto;
@@ -13,6 +15,7 @@ import school.sptech.glic.entity.Usuario;
 import school.sptech.glic.repository.UsuarioRepository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class UsuarioService {
@@ -33,6 +36,40 @@ public class UsuarioService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Esta conta está inativa.");
         }
         return new UsuarioResponseDto(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDto> listar() {
+        return usuarioRepository.findAll().stream().map(UsuarioResponseDto::new).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponseDto consultar(Integer id) { return new UsuarioResponseDto(encontrar(id)); }
+
+    @Transactional
+    public UsuarioResponseDto cadastrarAdministrativo(UsuarioAdminCadastroRequestDto dto) {
+        String email = dto.getEmail().trim();
+        validarEmailDisponivel(email, null);
+        Usuario usuario = new Usuario(dto.getNome().trim(), email, dto.getSenha(), dto.getPerfil(), true, LocalDateTime.now());
+        return new UsuarioResponseDto(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponseDto atualizarAdministrativo(Integer id, UsuarioAdminAtualizacaoRequestDto dto) {
+        Usuario usuario = encontrar(id);
+        String email = dto.getEmail().trim();
+        validarEmailDisponivel(email, id);
+        usuario.setNome(dto.getNome().trim());
+        usuario.setEmail(email);
+        usuario.setPerfil(dto.getPerfil());
+        usuario.setAtivo(dto.getAtivo());
+        return new UsuarioResponseDto(usuarioRepository.save(usuario));
+    }
+
+    private void validarEmailDisponivel(String email, Integer idIgnorado) {
+        usuarioRepository.findByEmailIgnoreCase(email)
+                .filter(existente -> idIgnorado == null || !existente.getIdUsuario().equals(idIgnorado))
+                .ifPresent(existente -> { throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com este e-mail."); });
     }
 
     @Transactional

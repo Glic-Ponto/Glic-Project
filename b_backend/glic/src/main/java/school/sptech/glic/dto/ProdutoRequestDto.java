@@ -51,6 +51,13 @@ public class ProdutoRequestDto {
     @Schema(description = "Imagem do produto em base64 (data URL), opcional", example = "data:image/png;base64,iVBORw0KGgo...")
     private String imagem;
 
+    @Schema(description = "Usuário responsável pela quantidade inicial ou alteração do saldo")
+    private Integer usuarioId;
+    @Schema(description = "Motivo obrigatório quando a quantidade de um produto existente é alterada")
+    private String motivoAjuste;
+    @Schema(description = "Chave de idempotência para mudança de quantidade")
+    private String chaveOperacao;
+
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
     public String getCategoria() { return categoria; }
@@ -69,4 +76,10 @@ public class ProdutoRequestDto {
     public void setUnidade(String unidade) { this.unidade = unidade; }
     public String getImagem() { return imagem; }
     public void setImagem(String imagem) { this.imagem = imagem; }
+    public Integer getUsuarioId() { return usuarioId; }
+    public void setUsuarioId(Integer valor) { usuarioId = valor; }
+    public String getMotivoAjuste() { return motivoAjuste; }
+    public void setMotivoAjuste(String valor) { motivoAjuste = valor; }
+    public String getChaveOperacao() { return chaveOperacao; }
+    public void setChaveOperacao(String valor) { chaveOperacao = valor; }
 }

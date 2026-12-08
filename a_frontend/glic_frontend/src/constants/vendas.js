@@ -19,8 +19,9 @@ export function statusVenda(venda) {
 }
 export const rotulosStatus = {
   finalizada: "Pagamento realizado",
-  aguardando_pagamento: "Aguardando pagamento",
-  orcamento: "Orçamento"
+  aguardando_pagamento: "Pagamento pendente",
+  orcamento: "Orçamento",
+  rascunho: "Rascunho"
 };
 export const classeStatus = venda => ({ finalizada: "vd-selo--sucesso", aguardando_pagamento: "vd-selo--alerta" })[statusVenda(venda)] || "vd-selo--neutro";
 export const rotuloStatus = venda => rotulosStatus[statusVenda(venda)] || "Não informado";

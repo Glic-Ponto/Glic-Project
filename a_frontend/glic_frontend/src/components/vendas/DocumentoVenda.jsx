@@ -4,7 +4,7 @@ import ModalVenda from "./ModalVenda";
 import "./VendasUi.css";
 import { rotas } from "../../constants/rotas";
 import { classeStatus, rotuloStatus } from "../../constants/vendas";
-import { dataCurta, ehOrcamento, formaCurta, moeda, nomeCliente, pagamentoDaVenda, textoVeiculo } from "./formatoVenda";
+import { dataCurta, ehDocumentoOrcamento, formaCurta, moeda, nomeCliente, pagamentoDaVenda, textoVeiculo } from "./formatoVenda";
 import "./DocumentoVenda.css";
 
 export function documentoValido(venda) {
@@ -13,7 +13,7 @@ export function documentoValido(venda) {
 
 /** Comprovante (venda finalizada) ou orçamento (aguardando aprovação), no layout do Figma. */
 export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-venda-titulo" }) {
-  const orcamento = ehOrcamento(venda);
+  const orcamento = ehDocumentoOrcamento(venda);
   const cliente = nomeCliente(venda);
   const veiculo = textoVeiculo(venda.veiculo);
   const telefone = typeof venda.cliente === "object" ? venda.cliente?.telefone : "";
@@ -54,7 +54,7 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
       <caption className="vd-sr">Itens {orcamento ? "do orçamento" : "da venda"}</caption>
       <thead><tr><th scope="col">Descrição</th><th scope="col">Qtd.</th><th scope="col">Valor</th></tr></thead>
       <tbody>{venda.itens.map((item, indice) => <tr key={item.id || indice}>
-        <td><strong>{item.nome}</strong>{(item.detalhe || item.tipo === "servico") && <small>{[item.tipo === "servico" ? "Serviço" : "", item.detalhe].filter(Boolean).join(" · ")}</small>}</td>
+        <td><strong>{item.nome}</strong>{(item.detalhe || item.tipo === "servico") && <small>{[item.tipo === "servico" ? "Serviço" : "", item.detalhe].filter(Boolean).join(" · ")}</small>}<small>Valor unitário: {moeda(item.preco)}</small></td>
         <td>{item.quantidade}</td>
         <td>{moeda(item.total ?? item.preco * item.quantidade)}</td>
       </tr>)}</tbody>
@@ -70,7 +70,6 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
 
     <footer className="documento-venda__rodape">
       <p>{orcamento ? "Orçamento não fiscal · Valores sujeitos a alteração" : "Comprovante não fiscal · Não substitui a nota fiscal"}</p>
-      {venda.origem === "local" && <p>Registro salvo somente neste navegador.</p>}
     </footer>
   </article>;
 }

@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -15,11 +16,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import school.sptech.glic.dto.UsuarioAtualizacaoRequestDto;
+import school.sptech.glic.dto.UsuarioAdminAtualizacaoRequestDto;
+import school.sptech.glic.dto.UsuarioAdminCadastroRequestDto;
 import school.sptech.glic.dto.UsuarioCadastroRequestDto;
 import school.sptech.glic.dto.UsuarioLoginRequestDto;
 import school.sptech.glic.dto.UsuarioResponseDto;
 import school.sptech.glic.dto.UsuarioSenhaRequestDto;
 import school.sptech.glic.service.UsuarioService;
+import java.util.List;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -31,6 +35,30 @@ public class UsuarioController {
 
     public UsuarioController(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
+    }
+
+    @GetMapping
+    @Operation(summary = "Listar usuários", description = "Retorna usuários sem informações de senha.")
+    public ResponseEntity<List<UsuarioResponseDto>> listar() {
+        return ResponseEntity.ok(usuarioService.listar());
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Consultar usuário")
+    public ResponseEntity<UsuarioResponseDto> consultar(@PathVariable Integer id) {
+        return ResponseEntity.ok(usuarioService.consultar(id));
+    }
+
+    @PostMapping("/administrativo")
+    @Operation(summary = "Cadastrar usuário administrativamente")
+    public ResponseEntity<UsuarioResponseDto> cadastrarAdministrativo(@Valid @RequestBody UsuarioAdminCadastroRequestDto dto) {
+        return ResponseEntity.status(201).body(usuarioService.cadastrarAdministrativo(dto));
+    }
+
+    @PutMapping("/{id}/administrativo")
+    @Operation(summary = "Editar dados, perfil e status do usuário")
+    public ResponseEntity<UsuarioResponseDto> atualizarAdministrativo(@PathVariable Integer id, @Valid @RequestBody UsuarioAdminAtualizacaoRequestDto dto) {
+        return ResponseEntity.ok(usuarioService.atualizarAdministrativo(id, dto));
     }
 
     @PostMapping("/login")

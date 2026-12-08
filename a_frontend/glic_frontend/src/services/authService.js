@@ -53,5 +53,5 @@ export async function atualizarSenha(id, senhaAtual, senhaNova) {
 }
 
 export function criarSessao(usuario) {
-  return { usuario, token: `mock-${usuario.id}-${Date.now()}` };
+  return { usuario };
 }

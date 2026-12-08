@@ -1,2 +1,33 @@
-node_modules/
-.env
+# Local credentials and environment files
+**/.env
+**/.env.*
+!**/.env.example
+**/application-local.properties
+
+# Generated dependencies and build output
+**/node_modules/
+**/target/
+**/dist/
+**/build/
+**/coverage/
+**/.vite/
+**/.cache/
+**/.m2/
+
+# Logs and temporary files
+**/logs/
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Operating system and IDE files
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+*.iml
+.mvn/wrapper/maven-wrapper.jar
+
+# Relatório interno de desenvolvimento; manter fora da publicação
+RELATORIO_ETAPA_06.md

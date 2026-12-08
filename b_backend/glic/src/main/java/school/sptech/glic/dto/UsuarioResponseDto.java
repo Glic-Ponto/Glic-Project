@@ -16,6 +16,8 @@ public class UsuarioResponseDto {
     private String perfil;
     @Schema(description = "Foto de perfil em base64 (data URL). Nula quando o usuário não tem foto", example = "data:image/png;base64,iVBORw0KGgo...")
     private String foto;
+    private Boolean ativo;
+    private java.time.LocalDateTime dataCriacao;
 
     public UsuarioResponseDto() {
     }
@@ -26,6 +28,8 @@ public class UsuarioResponseDto {
         this.email = usuario.getEmail();
         this.perfil = usuario.getPerfil();
         this.foto = usuario.getFoto();
+        this.ativo = usuario.getAtivo();
+        this.dataCriacao = usuario.getDataCriacao();
     }
 
     public Integer getId() { return id; }
@@ -33,4 +37,6 @@ public class UsuarioResponseDto {
     public String getEmail() { return email; }
     public String getPerfil() { return perfil; }
     public String getFoto() { return foto; }
+    public Boolean getAtivo() { return ativo; }
+    public java.time.LocalDateTime getDataCriacao() { return dataCriacao; }
 }

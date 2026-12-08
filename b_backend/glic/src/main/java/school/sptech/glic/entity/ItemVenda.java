@@ -28,8 +28,23 @@ public class ItemVenda {
     private Venda venda;
 
     @ManyToOne
-    @JoinColumn(name = "id_produto", nullable = false)
+    @JoinColumn(name = "id_produto")
     private Produto produto;
+
+    @Column(name = "tipo", length = 20)
+    private String tipo;
+    @Column(name = "nome_snapshot", length = 100)
+    private String nomeSnapshot;
+    @Column(name = "categoria_snapshot", length = 100)
+    private String categoriaSnapshot;
+    @Column(name = "detalhe", length = 120)
+    private String detalhe;
+    @Column(name = "tipo_veiculo", length = 40)
+    private String tipoVeiculo;
+    @Column(name = "area_aplicacao", length = 100)
+    private String areaAplicacao;
+    @Column(name = "configuracao_valor", length = 30)
+    private String configuracaoValor;
 
     @NotNull
     @Positive
@@ -38,17 +53,17 @@ public class ItemVenda {
 
     @NotNull
     @PositiveOrZero
-    @Column(name = "preco_unitario", nullable = false)
+    @Column(name = "preco_unitario", nullable = false, columnDefinition = "decimal(10,2)")
     private Double precoUnitario;
 
     @NotNull
     @PositiveOrZero
-    @Column(name = "desconto", nullable = false)
+    @Column(name = "desconto", nullable = false, columnDefinition = "decimal(10,2)")
     private Double desconto;
 
     @NotNull
     @PositiveOrZero
-    @Column(name = "subtotal", nullable = false)
+    @Column(name = "subtotal", nullable = false, columnDefinition = "decimal(10,2)")
     private Double subtotal;
 
     public ItemVenda() {
@@ -109,4 +124,19 @@ public class ItemVenda {
     public void setSubtotal(Double subtotal) {
         this.subtotal = subtotal;
     }
+
+    public String getTipo() { return tipo; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
+    public String getNomeSnapshot() { return nomeSnapshot; }
+    public void setNomeSnapshot(String nomeSnapshot) { this.nomeSnapshot = nomeSnapshot; }
+    public String getCategoriaSnapshot() { return categoriaSnapshot; }
+    public void setCategoriaSnapshot(String categoriaSnapshot) { this.categoriaSnapshot = categoriaSnapshot; }
+    public String getDetalhe() { return detalhe; }
+    public void setDetalhe(String detalhe) { this.detalhe = detalhe; }
+    public String getTipoVeiculo() { return tipoVeiculo; }
+    public void setTipoVeiculo(String tipoVeiculo) { this.tipoVeiculo = tipoVeiculo; }
+    public String getAreaAplicacao() { return areaAplicacao; }
+    public void setAreaAplicacao(String areaAplicacao) { this.areaAplicacao = areaAplicacao; }
+    public String getConfiguracaoValor() { return configuracaoValor; }
+    public void setConfiguracaoValor(String configuracaoValor) { this.configuracaoValor = configuracaoValor; }
 }

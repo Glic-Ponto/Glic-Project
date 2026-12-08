@@ -38,7 +38,7 @@ public class EntradaEstoque {
 
     @NotNull
     @PositiveOrZero
-    @Column(name = "preco_unitario", nullable = false)
+    @Column(name = "preco_unitario", nullable = false, columnDefinition = "decimal(10,2)")
     private Double precoUnitario;
 
     @Column(name = "fornecedor", length = 100)
@@ -46,6 +46,13 @@ public class EntradaEstoque {
 
     @Column(name = "observacao", length = 200)
     private String observacao;
+
+    @ManyToOne
+    @JoinColumn(name = "id_usuario")
+    private Usuario usuario;
+
+    @Column(name = "chave_operacao", length = 36, unique = true)
+    private String chaveOperacao;
 
     public EntradaEstoque() {
     }
@@ -121,4 +128,8 @@ public class EntradaEstoque {
     public void setObservacao(String observacao) {
         this.observacao = observacao;
     }
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+    public String getChaveOperacao() { return chaveOperacao; }
+    public void setChaveOperacao(String chaveOperacao) { this.chaveOperacao = chaveOperacao; }
 }

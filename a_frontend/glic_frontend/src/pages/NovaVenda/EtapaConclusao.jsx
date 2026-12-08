@@ -43,12 +43,11 @@ export default function EtapaConclusao({ venda, onNovaVenda }) {
         {venda.desconto > 0 && <small className="vd-desconto">Desconto de {moeda(venda.desconto)} aplicado</small>}
         {pagamento?.forma === "CREDITO" && <small>{pagamento.parcelas}x de {moeda(pagamento.valorParcela)}{pagamento.comJuros ? " · total no cartão " + moeda(pagamento.totalCobrado) : " sem juros"}</small>}
       </div>
+      {venda.aviso && <p className="vd-aviso vd-aviso--alerta" role="status">{venda.aviso}</p>}
 
-      {venda.origem === "local" && <p className="vd-aviso vd-aviso--alerta">Venda somente de serviços: fica registrada neste navegador, pois serviços não são enviados ao servidor.</p>}
-      {venda.complementoSalvo === false && <p className="vd-aviso vd-aviso--alerta">A venda foi registrada, mas cliente, veículo e serviços não puderam ser salvos neste navegador.</p>}
 
       <div className="nv-conclusao__acoes">
-        <button type="button" className="vd-botao vd-botao--primario vd-botao--bloco" onClick={() => setComprovante(true)}><FileText size={18} aria-hidden="true" />Visualizar comprovante</button>
+        <button type="button" className="vd-botao vd-botao--primario vd-botao--bloco" onClick={() => setComprovante(true)}><FileText size={18} aria-hidden="true" />{pago ? "Visualizar comprovante" : "Visualizar orçamento"}</button>
         <Link className="vd-botao vd-botao--escuro vd-botao--bloco" to={rotas.vendas}><List size={18} aria-hidden="true" />Visualizar vendas</Link>
         <button type="button" className="vd-botao vd-botao--texto" onClick={onNovaVenda}><Plus size={16} aria-hidden="true" />Iniciar nova venda</button>
       </div>

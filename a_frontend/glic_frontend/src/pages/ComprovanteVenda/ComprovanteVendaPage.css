@@ -12,8 +12,11 @@
 }
 
 @media print {
+  @page { size: A4 portrait; margin: 15mm; }
   .pagina-comprovante { min-height: 0; padding: 0; background: #fff; }
   .pagina-comprovante__acoes, .pagina-comprovante__estado, .pagina-comprovante__erro { display: none !important; }
   .pagina-comprovante:not(.pagina-comprovante--pronta) { display: none; }
   .pagina-comprovante__folha { width: auto; padding: 0; border: 0; }
+  .documento-venda__tabela thead { display: table-header-group; }
+  .documento-venda__tabela tr, .documento-venda__totais, .documento-venda__pessoas { break-inside: avoid; }
 }

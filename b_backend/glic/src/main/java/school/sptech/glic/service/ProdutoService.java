@@ -15,9 +15,11 @@ import java.util.List;
 public class ProdutoService {
 
     private final ProdutoRepository produtoRepository;
+    private final EstoqueService estoqueService;
 
-    public ProdutoService(ProdutoRepository produtoRepository) {
+    public ProdutoService(ProdutoRepository produtoRepository, EstoqueService estoqueService) {
         this.produtoRepository = produtoRepository;
+        this.estoqueService = estoqueService;
     }
 
     @Transactional(readOnly = true)
@@ -34,15 +36,22 @@ public class ProdutoService {
     public ProdutoResponseDto cadastrar(ProdutoRequestDto dto) {
         Produto produto = new Produto();
         aplicar(dto, produto);
+        produto.setQuantidadeEstoque(0);
         produto.setAtivo(true);
-        return new ProdutoResponseDto(produtoRepository.save(produto));
+        produtoRepository.saveAndFlush(produto);
+        estoqueService.registrarSaldoDoCadastro(produto, dto.getQuantidade(), dto.getUsuarioId(),
+                dto.getMotivoAjuste(), dto.getChaveOperacao(), true);
+        return new ProdutoResponseDto(produto);
     }
 
     @Transactional
     public ProdutoResponseDto atualizar(Integer id, ProdutoRequestDto dto) {
-        Produto produto = encontrar(id);
+        Produto produto = produtoRepository.findByIdForUpdate(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Produto não encontrado."));
         aplicar(dto, produto);
-        return new ProdutoResponseDto(produtoRepository.save(produto));
+        estoqueService.registrarSaldoDoCadastro(produto, dto.getQuantidade(), dto.getUsuarioId(),
+                dto.getMotivoAjuste(), dto.getChaveOperacao(), false);
+        return new ProdutoResponseDto(produtoRepository.saveAndFlush(produto));
     }
 
     private Produto encontrar(Integer id) {
@@ -54,7 +63,6 @@ public class ProdutoService {
         produto.setCategoria(dto.getCategoria().trim());
         produto.setMarca(dto.getMarca().trim());
         produto.setFornecedor(normalizarOpcional(dto.getFornecedor()));
-        produto.setQuantidadeEstoque(dto.getQuantidade());
         produto.setPrecoVenda(dto.getPreco());
         produto.setEstoqueMinimo(dto.getMinimo());
         produto.setUnidade(dto.getUnidade().trim());

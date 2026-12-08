@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface DespesaRepository extends JpaRepository<Despesa, Integer> {
+    boolean existsByObservacao(String observacao);
 
     List<Despesa> findByDataVencimentoBetween(LocalDate inicio, LocalDate fim);
 

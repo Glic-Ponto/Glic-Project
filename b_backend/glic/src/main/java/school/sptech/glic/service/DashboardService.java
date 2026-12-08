@@ -41,7 +41,7 @@ public class DashboardService {
     public DashboardResumoResponseDto obterResumo(String periodo, LocalDate dataInicio, LocalDate dataFim) {
         IntervaloDashboardDto intervalo = calcularIntervalo(periodo, dataInicio, dataFim);
 
-        List<Venda> vendas = vendaRepository.findByDataVendaBetween(
+        List<Venda> vendas = vendaRepository.findPagasNoPeriodo(
                 intervalo.getInicio(),
                 intervalo.getFim()
         );
@@ -60,7 +60,8 @@ public class DashboardService {
             faturamentoTotal += valorVenda;
             descontosTotal += valorDesconto;
 
-            adicionarValorNoGrafico(faturamentoPorDia, intervalo.isPorHora(), venda.getDataVenda(), valorVenda);
+            LocalDateTime dataIndicador = venda.getDataPagamento() != null ? venda.getDataPagamento() : venda.getDataVenda();
+            adicionarValorNoGrafico(faturamentoPorDia, intervalo.isPorHora(), dataIndicador, valorVenda);
 
             if (venda.getItens() != null) {
                 for (ItemVenda item : venda.getItens()) {
@@ -68,11 +69,10 @@ public class DashboardService {
                     int quantidade = item.getQuantidade() != null ? item.getQuantidade() : 0;
 
                     Produto produto = item.getProduto();
-                    String categoria = (produto != null && produto.getCategoria() != null && !produto.getCategoria().isBlank())
-                            ? produto.getCategoria()
-                            : "Sem categoria";
+                    String categoria = item.getCategoriaSnapshot() != null ? item.getCategoriaSnapshot()
+                            : produto != null && produto.getCategoria() != null ? produto.getCategoria() : "Serviços";
 
-                    String servico = obterNomeServico(produto);
+                    String servico = item.getNomeSnapshot() != null ? item.getNomeSnapshot() : obterNomeServico(produto);
 
                     double acumuladoCategoria = mapaCategorias.getOrDefault(categoria, 0.0);
                     mapaCategorias.put(categoria, acumuladoCategoria + subtotalItem);

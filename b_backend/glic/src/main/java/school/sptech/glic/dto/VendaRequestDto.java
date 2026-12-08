@@ -35,9 +35,21 @@ public class VendaRequestDto {
     private String veiculo;
     @Schema(description = "Forma de pagamento: DINHEIRO, CARTAO, PIX ou CREDIARIO. Se não for informada, usa PIX", example = "PIX")
     private String pagamento;
+    private String clienteTelefone;
+    private String veiculoModelo;
+    private String veiculoTipo;
+    private String veiculoAno;
+    private String veiculoCor;
+    private String veiculoPlaca;
+    private Integer parcelas;
+    private Boolean pagamentoConfirmado;
+    private Double valorParcela;
+    private Double totalCobrado;
+    private Boolean pagamentoComJuros;
+    private String observacao;
+    private Integer origemOrcamentoId;
 
     @ArraySchema(schema = @Schema(description = "Item da venda"), minItems = 1)
-    @NotEmpty(message = "A venda deve possuir ao menos um item")
     @Valid
     private List<ItemVendaRequestDto> itens;
 
@@ -123,4 +135,30 @@ public class VendaRequestDto {
     public void setItens(List<ItemVendaRequestDto> itens) {
         this.itens = itens;
     }
+    public String getClienteTelefone() { return clienteTelefone; }
+    public void setClienteTelefone(String valor) { clienteTelefone = valor; }
+    public String getVeiculoModelo() { return veiculoModelo; }
+    public void setVeiculoModelo(String valor) { veiculoModelo = valor; }
+    public String getVeiculoTipo() { return veiculoTipo; }
+    public void setVeiculoTipo(String valor) { veiculoTipo = valor; }
+    public String getVeiculoAno() { return veiculoAno; }
+    public void setVeiculoAno(String valor) { veiculoAno = valor; }
+    public String getVeiculoCor() { return veiculoCor; }
+    public void setVeiculoCor(String valor) { veiculoCor = valor; }
+    public String getVeiculoPlaca() { return veiculoPlaca; }
+    public void setVeiculoPlaca(String valor) { veiculoPlaca = valor; }
+    public Integer getParcelas() { return parcelas; }
+    public void setParcelas(Integer valor) { parcelas = valor; }
+    public Boolean getPagamentoConfirmado() { return pagamentoConfirmado; }
+    public void setPagamentoConfirmado(Boolean valor) { pagamentoConfirmado = valor; }
+    public Double getValorParcela() { return valorParcela; }
+    public void setValorParcela(Double valor) { valorParcela = valor; }
+    public Double getTotalCobrado() { return totalCobrado; }
+    public void setTotalCobrado(Double valor) { totalCobrado = valor; }
+    public Boolean getPagamentoComJuros() { return pagamentoComJuros; }
+    public void setPagamentoComJuros(Boolean valor) { pagamentoComJuros = valor; }
+    public String getObservacao() { return observacao; }
+    public void setObservacao(String valor) { observacao = valor; }
+    public Integer getOrigemOrcamentoId() { return origemOrcamentoId; }
+    public void setOrigemOrcamentoId(Integer valor) { origemOrcamentoId = valor; }
 }

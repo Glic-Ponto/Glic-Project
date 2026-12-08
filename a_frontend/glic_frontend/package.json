@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "validate:receipt": "node validation/comprovante.mjs",
+    "validate:sales": "node validation/vendas.mjs",
     "validate:stock": "node validation/estoque-fornecedor.mjs"
   },
   "dependencies": {

@@ -25,6 +25,13 @@ public class ItemVendaResponseDto {
 
     @Schema(description = "Subtotal do item (preço unitário x quantidade)", example = "360.0")
     private Double subtotal;
+    private String tipo;
+    private String nome;
+    private String categoria;
+    private String detalhe;
+    private String tipoVeiculo;
+    private String area;
+    private String configuracaoValor;
 
     public ItemVendaResponseDto() {
     }
@@ -37,6 +44,13 @@ public class ItemVendaResponseDto {
         this.precoUnitario = item.getPrecoUnitario();
         this.desconto = item.getDesconto();
         this.subtotal = item.getSubtotal();
+        this.tipo = item.getTipo() == null ? "produto" : item.getTipo();
+        this.nome = item.getNomeSnapshot() != null ? item.getNomeSnapshot() : this.produtoNome;
+        this.categoria = item.getCategoriaSnapshot();
+        this.detalhe = item.getDetalhe();
+        this.tipoVeiculo = item.getTipoVeiculo();
+        this.area = item.getAreaAplicacao();
+        this.configuracaoValor = item.getConfiguracaoValor();
     }
 
     public Integer getId() { return id; }
@@ -46,4 +60,11 @@ public class ItemVendaResponseDto {
     public Double getPrecoUnitario() { return precoUnitario; }
     public Double getDesconto() { return desconto; }
     public Double getSubtotal() { return subtotal; }
+    public String getTipo() { return tipo; }
+    public String getNome() { return nome; }
+    public String getCategoria() { return categoria; }
+    public String getDetalhe() { return detalhe; }
+    public String getTipoVeiculo() { return tipoVeiculo; }
+    public String getArea() { return area; }
+    public String getConfiguracaoValor() { return configuracaoValor; }
 }

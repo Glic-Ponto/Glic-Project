@@ -4,8 +4,9 @@ import { rotas } from "../constants/rotas";
 import { permissoes } from "../constants/permissoes";
 
 export default function RotaPrivada() {
-  const { usuario } = useAuth();
+  const { usuario, restaurando } = useAuth();
   const location = useLocation();
+  if (restaurando) return <div role="status" aria-live="polite">Restaurando sessão…</div>;
   if (!usuario) return <Navigate to={rotas.login} state={{ from: location }} replace />;
   const rotaDePermissao = location.pathname.startsWith(`${rotas.vendas}/`) ? rotas.vendas : location.pathname;
   const perfisPermitidos = permissoes[rotaDePermissao];

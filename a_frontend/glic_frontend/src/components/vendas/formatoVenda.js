@@ -15,5 +15,6 @@ export function textoVeiculo(veiculo, { comPlaca = true } = {}) {
 export const pagamentoDaVenda = venda => textoPagamento(venda?.pagamento);
 export const formaCurta = venda => (typeof venda?.pagamento === "string" ? venda.pagamento : venda?.pagamento?.rotulo) || "—";
 export const ehOrcamento = venda => statusVenda(venda) === "orcamento";
+export const ehDocumentoOrcamento = venda => ["orcamento", "aguardando_pagamento"].includes(statusVenda(venda));
 export const quantidadeItens = venda => (venda?.itens || []).reduce((s, i) => s + (Number(i.quantidade) || 0), 0);
 export const temServicos = venda => (venda?.itens || []).some(i => i.tipo === "servico");
