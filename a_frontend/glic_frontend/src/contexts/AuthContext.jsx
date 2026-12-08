@@ -56,6 +56,11 @@ export function AuthProvider({ children }) {
     return atualizarSenhaServico(sessao.usuario.id, senhaAtual, senhaNova);
   }
 
+  // Usado quando a conta logada é alterada em outra tela (ex.: Usuários), para o cabeçalho refletir na hora.
+  function sincronizarUsuario(usuario) {
+    if (sessao?.usuario?.id === usuario?.id) salvarSessao({ ...sessao, usuario: { ...sessao.usuario, ...usuario } });
+  }
+
   function sair() {
     salvarSessao(null);
   }
@@ -67,6 +72,7 @@ export function AuthProvider({ children }) {
     cadastrar,
     atualizarPerfil,
     alterarSenha,
+    sincronizarUsuario,
     sair
   }), [sessao]);
 

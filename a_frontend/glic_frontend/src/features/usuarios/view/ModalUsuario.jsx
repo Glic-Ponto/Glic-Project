@@ -9,7 +9,7 @@ import { useFormularioUsuarioViewModel } from "../viewmodel/useFormularioUsuario
 const rotulosPerfil = { ADMIN: "Administrador", GERENTE: "Gerente", FUNCIONARIO: "Funcionário" };
 const opcoesStatus = [{ value: "ativo", label: "Ativo" }, { value: "inativo", label: "Inativo" }];
 
-export default function ModalUsuario({ usuario, perfisPermitidos, onFechar, onSalvo }) {
+export default function ModalUsuario({ usuario, propria = false, perfisPermitidos, onFechar, onSalvo }) {
   const { edicao, dados, erros, erro, enviando, refs, alterar, enviar } = useFormularioUsuarioViewModel({ usuario, perfisPermitidos, onSalvo });
   const fechar = () => { if (!enviando) onFechar(); };
   const campo = chave => evento => alterar(chave, evento.target.value);
@@ -19,11 +19,12 @@ export default function ModalUsuario({ usuario, perfisPermitidos, onFechar, onSa
       {erro && <Alerta variante="erro">{erro}</Alerta>}
       <CampoTexto ref={refs.nome} id="usuario-nome" label="Nome" valor={dados.nome} onChange={campo("nome")} erro={erros.nome} maxLength={100} autoComplete="off" desabilitado={enviando} required />
       <CampoTexto ref={refs.email} id="usuario-email" label="E-mail" tipo="email" valor={dados.email} onChange={campo("email")} erro={erros.email} maxLength={100} autoComplete="off" desabilitado={enviando} required />
-      <Seletor id="usuario-perfil" label="Perfil *" valor={dados.perfil} onChange={campo("perfil")} erro={erros.perfil} desabilitado={enviando} opcoes={perfisPermitidos.map(perfil => ({ value: perfil, label: rotulosPerfil[perfil] }))} />
+      <Seletor id="usuario-perfil" label="Perfil *" valor={dados.perfil} onChange={campo("perfil")} erro={erros.perfil} desabilitado={enviando || propria} opcoes={perfisPermitidos.map(perfil => ({ value: perfil, label: rotulosPerfil[perfil] }))} />
       {edicao && <div className="usuarios__campo-status">
         <span id="usuario-status-rotulo">Status</span>
-        <ControleSegmentado rotulo="Status da conta" opcoes={opcoesStatus} valor={dados.ativo ? "ativo" : "inativo"} onChange={valor => alterar("ativo", valor === "ativo")} desabilitado={enviando} />
+        <ControleSegmentado rotulo="Status da conta" opcoes={opcoesStatus} valor={dados.ativo ? "ativo" : "inativo"} onChange={valor => alterar("ativo", valor === "ativo")} desabilitado={enviando || propria} />
         {!dados.ativo && <small>Conta inativa não consegue entrar no sistema.</small>}
+        {propria && <small className="usuarios__aviso-propria">Perfil e status da própria conta não podem ser alterados por você.</small>}
       </div>}
       <CampoTexto ref={refs.senha} id="usuario-senha" label={edicao ? "Nova senha" : "Senha"} tipo="password" valor={dados.senha} onChange={campo("senha")} erro={erros.senha} ajuda={edicao ? "Deixe em branco para manter a senha atual." : undefined} maxLength={255} autoComplete="new-password" desabilitado={enviando} required={!edicao} />
       <CampoTexto ref={refs.confirmarSenha} id="usuario-confirmar-senha" label="Confirmar senha" tipo="password" valor={dados.confirmarSenha} onChange={campo("confirmarSenha")} erro={erros.confirmarSenha} maxLength={255} autoComplete="new-password" desabilitado={enviando} required={!edicao || Boolean(dados.senha)} />

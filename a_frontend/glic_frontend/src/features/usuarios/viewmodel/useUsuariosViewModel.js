@@ -5,7 +5,7 @@ import { listarUsuarios } from "../model/usuariosModel";
 
 /** ViewModel da tela Usuarios: lista, busca, permissões e controle dos modais. A View só exibe. */
 export function useUsuariosViewModel() {
-  const { usuario: logado } = useAuth();
+  const { usuario: logado, sincronizarUsuario } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -20,15 +20,15 @@ export function useUsuariosViewModel() {
   }, []);
   const filtrados = useMemo(() => usuarios.filter((usuario) => `${usuario.nome} ${usuario.email} ${usuario.perfil}`.toLocaleLowerCase("pt-BR").includes(busca.trim().toLocaleLowerCase("pt-BR"))), [usuarios, busca]);
 
-  // Administrador gerencia todos os perfis; gerente gerencia gerentes e funcionários.
+  // Administrador gerencia todos os perfis; gerente gerencia gerentes e funcionários (e a própria conta).
   const ehAdmin = logado?.perfil === perfis.admin;
   const perfisPermitidos = ehAdmin ? [perfis.admin, perfis.gerente, perfis.funcionario] : [perfis.gerente, perfis.funcionario];
   const ehProprio = useCallback(usuario => usuario.id === logado?.id, [logado?.id]);
-  const podeEditar = useCallback(usuario => !ehProprio(usuario) && (ehAdmin || usuario.perfil !== perfis.admin), [ehAdmin, ehProprio]);
-  const motivoSemEdicao = usuario => (ehProprio(usuario) ? "Edite seus próprios dados em Meu perfil" : "Somente administradores editam contas de administrador");
+  const podeEditar = useCallback(usuario => ehProprio(usuario) || ehAdmin || usuario.perfil !== perfis.admin, [ehAdmin, ehProprio]);
+  const motivoSemEdicao = "Somente administradores editam contas de administrador";
 
   const abrirCadastro = () => { setSucesso(""); setModal({ modo: "novo" }); };
-  const abrirEdicao = usuario => { if (!podeEditar(usuario)) return; setSucesso(""); setModal({ modo: "editar", usuario }); };
+  const abrirEdicao = usuario => { if (!podeEditar(usuario)) return; setSucesso(""); setModal({ modo: "editar", usuario, propria: ehProprio(usuario) }); };
   const fecharModal = () => setModal(null);
   function concluir(salvo) {
     setUsuarios(atual => {
@@ -36,9 +36,10 @@ export function useUsuariosViewModel() {
       const lista = existe ? atual.map(u => (u.id === salvo.id ? salvo : u)) : [...atual, salvo];
       return lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     });
+    if (ehProprio(salvo)) sincronizarUsuario(salvo);
     setSucesso(modal?.modo === "novo" ? `Usuário ${salvo.nome} cadastrado.` : `Usuário ${salvo.nome} atualizado.`);
     setModal(null);
   }
 
-  return { usuarios, busca, setBusca, carregando, erro, sucesso, filtrados, modal, perfisPermitidos, ehProprio, podeEditar, motivoSemEdicao, abrirCadastro, abrirEdicao, fecharModal, concluir };
+  return { usuarios, busca, setBusca, carregando, erro, sucesso, filtrados, modal, perfisPermitidos, podeEditar, motivoSemEdicao, abrirCadastro, abrirEdicao, fecharModal, concluir };
 }
