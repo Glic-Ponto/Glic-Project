@@ -172,9 +172,10 @@ export async function listarVendasAguardandoPagamento() {
     .sort((x, y) => String(y.data).localeCompare(String(x.data)));
 }
 
-/** Quantidade de vendas finalizadas que ainda aguardam pagamento (selo do menu lateral). */
-export async function contarVendasAguardandoPagamento() {
-  return (await listarVendasAguardandoPagamento()).length;
+/** Total de vendas registradas, pagas ou aguardando pagamento; orçamentos não contam (selo do menu lateral). */
+export async function contarVendasRegistradas() {
+  const lista = (await dados(api.get("/vendas", { params: { status: "FINALIZADA" } }))) || [];
+  return lista.length;
 }
 
 export async function obterVenda(id) {

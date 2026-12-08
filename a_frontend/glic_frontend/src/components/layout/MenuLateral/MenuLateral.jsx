@@ -14,7 +14,7 @@ const itens = [
 ];
 
 export default function MenuLateral({ aberto = false, onNavegar }) {
-  const { pendentes, podeAcessar, encerrarSessao } = useMenuLateralViewModel(onNavegar);
+  const { totalVendas, podeAcessar, encerrarSessao } = useMenuLateralViewModel(onNavegar);
   const { pathname } = useLocation();
   const visiveis = itens.filter(item => podeAcessar(item.to));
 
@@ -32,7 +32,7 @@ export default function MenuLateral({ aberto = false, onNavegar }) {
               <NavLink to={to} onClick={onNavegar} className={({ isActive }) => `menu-lateral__item${isActive || tambemAtivoEm.includes(pathname) ? " menu-lateral__item--ativo" : ""}`}>
                 <Icon aria-hidden="true" />
                 <span className="menu-lateral__rotulo">{label}</span>
-                {selo && pendentes > 0 && <span className="menu-lateral__selo" title="Vendas aguardando pagamento"><span className="menu-lateral__sr">, </span>{String(pendentes).padStart(2, "0")}<span className="menu-lateral__sr"> aguardando pagamento</span></span>}
+                {selo && totalVendas > 0 && <span className="menu-lateral__selo" title="Vendas registradas (pagas e aguardando pagamento)"><span className="menu-lateral__sr">, </span>{String(totalVendas).padStart(2, "0")}<span className="menu-lateral__sr"> vendas registradas</span></span>}
               </NavLink>
             </li>
           ))}
