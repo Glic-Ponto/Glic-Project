@@ -1,4 +1,4 @@
-import { textoPagamento } from "../../services/vendasService";
+import { textoPagamento } from "../../features/vendas/model/vendasModel";
 import { statusVenda } from "../../constants/vendas";
 
 export const moeda = valor => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(valor) || 0);

@@ -1,0 +1,175 @@
+import { ArrowRight, Car, Check, Minus, Pencil, Plus, Search, SlidersHorizontal, StickyNote, Trash2, User, Wrench } from "lucide-react";
+import { codigoProduto } from "../../vendas/model/vendasModel";
+import { moeda } from "../../vendas/model/parcelamento";
+import { IconeProduto, centavos, iconesServico } from "./utilitarios";
+import ModalCliente from "./ModalCliente";
+import { LIMITE_CATALOGO, useEtapaItensViewModel } from "../viewmodel/useEtapaItensViewModel";
+
+const dois = n => String(n).padStart(2, "0");
+const unidades = (quantidade, unidade) => quantidade + " " + (unidade || "un.") + (quantidade === 1 ? " disponível" : " disponíveis");
+
+export default function EtapaItens({ estado, atualizar, produtos, carregando, usuario, numero, totais, onAviso }) {
+  const { busca, setBusca, categoria, setCategoria, mostrarTodos, setMostrarTodos, modal, setModal, mostrarObservacao, setMostrarObservacao, salvando, mensagem, buscaRef, itens, categorias, disponiveis, filtrados, visiveis, limparMensagem, noCarrinho, alternarProduto, alterarQuantidade, remover, servico, tentouServico, precoServico, nomeServicoValido, precoServicoValido, mudarServico, adicionarServico, salvar, subtotal, descontoValido, total, cliente, veiculo, temCliente, temVeiculo, pendencia } = useEtapaItensViewModel({ estado, atualizar, produtos, carregando, usuario, numero, totais, onAviso });
+
+  return <div className="nv-grade">
+    <div className="nv-coluna">
+      {/* Cliente e veículo */}
+      <section className="vd-cartao nv-cliente" aria-label="Cliente e veículo">
+        <div className="nv-cliente__bloco">
+          <span className="nv-cliente__rotulo"><User size={16} aria-hidden="true" />Cliente</span>
+          {temCliente ? <><strong className="nv-cliente__nome">{cliente.nome || "Nome não informado"}</strong><span className="nv-cliente__extra">{cliente.telefone || "Telefone não informado"}</span></>
+            : <><strong className="nv-cliente__nome nv-cliente__nome--vazio">Cliente não informado</strong><span className="nv-cliente__extra">Opcional, aparece no comprovante</span></>}
+        </div>
+        <div className="nv-cliente__bloco">
+          <span className="nv-cliente__rotulo"><Car size={16} aria-hidden="true" />Veículo</span>
+          {temVeiculo ? <><strong className="nv-cliente__nome">{veiculo.modelo || "Modelo não informado"}</strong>
+            <span className="nv-cliente__extra">{[veiculo.tipo, veiculo.ano, veiculo.cor].filter(Boolean).join(" · ") || "Tipo, ano e cor não informados"}{veiculo.placa && <span className="nv-placa">{veiculo.placa}</span>}</span></>
+            : <><strong className="nv-cliente__nome nv-cliente__nome--vazio">Veículo não informado</strong><span className="nv-cliente__extra">Modelo, tipo, ano, cor e placa</span></>}
+        </div>
+        <div className="nv-cliente__lado">
+          <button type="button" className="vd-botao vd-botao--contorno vd-botao--pequeno" onClick={() => setModal("cliente")}><Pencil size={16} aria-hidden="true" />{temCliente || temVeiculo ? "Alterar" : "Informar"}</button>
+          <span className="nv-cliente__vendedor">Vendedor: {usuario?.nome || "—"}</span>
+        </div>
+      </section>
+
+      {/* Configure o serviço */}
+      <form className="vd-cartao nv-secao" aria-labelledby="nv-servico-titulo" onSubmit={adicionarServico} noValidate>
+        <div className="nv-secao__topo">
+          <h3 id="nv-servico-titulo">Configure o serviço</h3>
+          <p>Instalação vinculada ao veículo do cliente</p>
+        </div>
+        <div className="nv-linha-2">
+          <label className="vd-campo nv-campo--largo">
+            <span>Serviço</span>
+            <input className="vd-entrada" maxLength={80} value={servico.nome} placeholder="Ex.: Instalação de insulfilm" aria-invalid={tentouServico && !nomeServicoValido || undefined} onChange={mudarServico("nome")} />
+            {tentouServico && !nomeServicoValido && <span className="vd-erro-campo">Informe o serviço.</span>}
+          </label>
+          <label className="vd-campo">
+            <span>Área de aplicação</span>
+            <input className="vd-entrada" maxLength={60} value={servico.area} placeholder="Ex.: Vidros laterais + traseiro" onChange={mudarServico("area")} />
+          </label>
+          <label className="vd-campo">
+            <span>Preço</span>
+            <span className="vd-entrada-moeda" aria-invalid={tentouServico && !precoServicoValido || undefined}><span>R$</span>
+              <input inputMode="decimal" autoComplete="off" placeholder="0,00" value={servico.preco} onChange={mudarServico("preco")} /></span>
+            {tentouServico && !precoServicoValido && <span className="vd-erro-campo">Informe um valor maior que zero.</span>}
+          </label>
+        </div>
+        <div className="nv-servico-resumo">
+          <span>{nomeServicoValido && precoServicoValido ? servico.nome.trim() + " · " + moeda(precoServico) : "Preencha o serviço e o preço para adicionar à venda."}</span>
+          <button type="submit" className="vd-botao vd-botao--contorno vd-botao--pequeno"><Plus size={16} aria-hidden="true" />Adicionar à venda</button>
+        </div>
+      </form>
+
+      {/* Produtos */}
+      <section className="vd-cartao nv-secao" aria-labelledby="nv-produtos-titulo">
+        <div className="nv-secao__topo">
+          <h3 id="nv-produtos-titulo">Produtos</h3>
+          <p>{carregando ? "Carregando…" : disponiveis + (disponiveis === 1 ? " produto disponível" : " produtos disponíveis")}</p>
+        </div>
+        <div className="nv-filtros">
+          <label className="nv-busca">
+            <Search size={18} aria-hidden="true" />
+            <span className="vd-sr">Buscar produto</span>
+            <input ref={buscaRef} type="search" value={busca} placeholder="Buscar por nome, código ou categoria" onChange={e => setBusca(e.target.value)} />
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </label>
+          <label className="nv-categoria">
+            <SlidersHorizontal size={18} aria-hidden="true" />
+            <span className="vd-sr">Categoria</span>
+            <select value={categoria} onChange={e => setCategoria(e.target.value)}>
+              <option value="">Todas as categorias</option>
+              {categorias.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="nv-catalogo__legenda" aria-hidden="true"><span>Catálogo da loja</span><span>Preço unitário</span></div>
+        {carregando ? <p className="nv-vazio" role="status">Carregando produtos do estoque…</p>
+          : !filtrados.length ? <p className="nv-vazio">{produtos.length ? "Nenhum produto encontrado para esta busca." : "Nenhum produto cadastrado no estoque."}</p>
+          : <ul className="nv-catalogo">
+            {visiveis.map(produto => {
+              const item = noCarrinho(produto.id);
+              const esgotado = produto.quantidade < 1;
+              return <li key={produto.id} className={"nv-produto" + (item ? " nv-produto--selecionado" : "") + (esgotado ? " nv-produto--esgotado" : "")}>
+                <span className="nv-produto__icone">{produto.imagem ? <img src={produto.imagem} alt="" /> : <IconeProduto produto={produto} />}</span>
+                <span className="nv-produto__dados">
+                  <strong>{produto.nome}</strong>
+                  <small>{codigoProduto(produto)} · {esgotado ? "Sem estoque" : unidades(produto.quantidade, produto.unidade)}</small>
+                  <span className="nv-produto__preco">{moeda(produto.preco)}</span>
+                </span>
+                <button type="button" className={"nv-produto__acao" + (item ? " nv-produto__acao--ok" : "")} disabled={esgotado && !item} aria-pressed={Boolean(item)} aria-label={(item ? "Remover " : "Adicionar ") + produto.nome + (item ? " da venda" : " à venda")} onClick={() => alternarProduto(produto)}>
+                  {item ? <Check size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                </button>
+              </li>;
+            })}
+          </ul>}
+        {!busca && !categoria && filtrados.length > LIMITE_CATALOGO && <button type="button" className="vd-botao vd-botao--texto nv-mais" onClick={() => setMostrarTodos(v => !v)}>{mostrarTodos ? "Mostrar menos" : "Mostrar todos os " + filtrados.length + " produtos"}</button>}
+      </section>
+    </div>
+
+    {/* Resumo */}
+    <aside className="vd-cartao nv-resumo" aria-labelledby="nv-resumo-titulo">
+      <div className="nv-resumo__topo">
+        <div>
+          <h3 id="nv-resumo-titulo">Resumo da venda</h3>
+          <p>{(estado.orcamentoId ? "Orçamento " + estado.orcamentoNumero : "Pedido " + (numero || "novo")) + " · Atendimento no balcão"}</p>
+        </div>
+        <span className="nv-contador" aria-label={itens.length + " itens"}>{dois(itens.length)}</span>
+      </div>
+
+      {itens.length ? <ul className="nv-itens">
+        {itens.map(item => {
+          const produto = item.tipo === "produto" ? produtos.find(p => p.id === item.produtoId) : null;
+          const Icone = item.tipo === "servico" ? (iconesServico[item.servico?.valor] || Wrench) : null;
+          return <li key={item.id} className="nv-item">
+            <span className="nv-item__icone">{Icone ? <Icone size={18} aria-hidden="true" /> : <IconeProduto produto={produto || item} tamanho={18} />}</span>
+            <div className="nv-item__corpo">
+              <div className="nv-item__linha">
+                <strong>{item.nome}</strong>
+                <button type="button" className="vd-icone-botao nv-item__remover" aria-label={"Remover " + item.nome} onClick={() => remover(item)}><Trash2 size={16} aria-hidden="true" /></button>
+              </div>
+              {item.detalhe && <small>{item.detalhe}</small>}
+              <div className="nv-item__linha">
+                {item.tipo === "produto" ? <div className="nv-quantidade" role="group" aria-label={"Quantidade de " + item.nome}>
+                  <button type="button" aria-label="Diminuir" disabled={item.quantidade <= 1} onClick={() => alterarQuantidade(item, -1)}><Minus size={14} aria-hidden="true" /></button>
+                  <span aria-live="polite">{item.quantidade}</span>
+                  <button type="button" aria-label="Aumentar" disabled={item.quantidade >= (produto?.quantidade ?? item.quantidade)} onClick={() => alterarQuantidade(item, 1)}><Plus size={14} aria-hidden="true" /></button>
+                </div> : <span className="vd-selo vd-selo--neutro">Serviço</span>}
+                <strong className="nv-item__valor">{moeda((centavos(item.preco) * item.quantidade) / 100)}</strong>
+              </div>
+            </div>
+          </li>;
+        })}
+      </ul> : <p className="nv-resumo__vazio">Nenhum item ainda. Escolha produtos do catálogo ou adicione um serviço.</p>}
+
+      {mostrarObservacao ? <label className="vd-campo nv-observacao">
+        <span>Observação do pedido</span>
+        <textarea className="vd-entrada" maxLength={300} rows={3} autoFocus={!estado.observacao} value={estado.observacao} placeholder="Ex.: cliente volta às 15h para retirar." onChange={e => atualizar({ observacao: e.target.value })} />
+      </label> : <button type="button" className="nv-observacao-botao" onClick={() => setMostrarObservacao(true)}><StickyNote size={16} aria-hidden="true" />Adicionar observação ao pedido</button>}
+
+      <dl className="nv-totais">
+        <div><dt>Subtotal</dt><dd>{moeda(subtotal)}</dd></div>
+        <div className="nv-totais__desconto">
+          <dt><label htmlFor="nv-desconto">Desconto</label></dt>
+          <dd>
+            <span className="vd-entrada-moeda" aria-invalid={!descontoValido || undefined}><span>R$</span><input id="nv-desconto" inputMode="decimal" autoComplete="off" placeholder="0,00" value={estado.desconto} aria-invalid={!descontoValido || undefined} aria-describedby={!descontoValido ? "nv-desconto-erro" : undefined} onChange={e => atualizar({ desconto: e.target.value.replace(/[^\d.,]/g, "") })} /></span>
+          </dd>
+        </div>
+        {!descontoValido && <p className="vd-erro-campo" id="nv-desconto-erro">O desconto deve ficar entre R$ 0,00 e {moeda(subtotal)}.</p>}
+        <div className="nv-totais__total"><dt>Total da venda</dt><dd>{total === null ? "—" : moeda(total)}</dd></div>
+      </dl>
+      <p className="nv-resumo__nota">Pagamento definido na próxima etapa</p>
+
+      {mensagem && <p className={"vd-aviso vd-aviso--" + mensagem.tipo} role={mensagem.tipo === "erro" ? "alert" : "status"}>{mensagem.texto}</p>}
+      <div className="nv-resumo__acoes">
+        <button type="button" className="vd-botao vd-botao--primario vd-botao--bloco" disabled={Boolean(pendencia) || carregando} onClick={() => { limparMensagem(); atualizar(atual => ({ etapa: 2, pagamento: { ...atual.pagamento, confirmado: false } })); }}><ArrowRight size={18} aria-hidden="true" />Ir para pagamento</button>
+        <button type="button" className="vd-botao vd-botao--contorno vd-botao--bloco" disabled={Boolean(pendencia) || salvando} onClick={() => salvar("orcamento")}>{salvando ? "Salvando…" : estado.orcamentoId ? "Atualizar orçamento" : "Salvar orçamento"}</button>
+        <button type="button" className="vd-botao vd-botao--contorno vd-botao--bloco" disabled={salvando} onClick={() => salvar("rascunho")}>{salvando ? "Salvando…" : "Salvar rascunho"}</button>
+        {pendencia && <p className="nv-resumo__pendencia">{pendencia}</p>}
+      </div>
+    </aside>
+
+    {modal === "cliente" && <ModalCliente cliente={cliente} veiculo={veiculo} onFechar={() => setModal(null)} onSalvar={dados => { atualizar(dados); setModal(null); }} />}
+  </div>;
+}
+

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../contexts/AuthContext";
-import { listarUsuarios } from "../../../services/usuariosService";
+import { listarUsuarios } from "../../../features/usuarios/model/usuariosModel";
 import { rotas } from "../../../constants/rotas";
 import DialogoVenda from "../../vendas/DialogoVenda";
 import Botao from "../../ui/Botao/Botao";

@@ -1,11 +1,24 @@
-.cabecalho { min-height: var(--altura-cabecalho); display: flex; align-items: center; gap: var(--espaco-12); padding: var(--espaco-8) var(--espaco-conteudo-x); background: var(--cor-superficie); border-bottom: var(--borda-1); }
-.cabecalho__titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* Cabeçalho no novo padrão: botão do menu, trilha, ações da página, notificações e conta. */
+.cabecalho { position: relative; min-height: var(--altura-cabecalho); display: flex; align-items: center; gap: var(--espaco-16); padding: var(--espaco-8) var(--espaco-conteudo-x); background: var(--cor-superficie); border-bottom: var(--borda-1); }
+.cabecalho__menu { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: var(--borda-1); border-radius: 6px; background: var(--cor-superficie); color: var(--cor-texto); cursor: pointer; }
+.cabecalho__menu svg { width: 18px; height: 18px; }
+.cabecalho__menu:hover { background: var(--cor-fundo); }
+.cabecalho__trilha { flex: 1; min-width: 0; }
+.cabecalho__trilha ol { display: flex; align-items: center; gap: var(--espaco-8); margin: 0; padding: 0; list-style: none; font-size: .8125rem; white-space: nowrap; }
+.cabecalho__trilha li { display: flex; align-items: center; min-width: 0; }
+.cabecalho__trilha span, .cabecalho__trilha a { color: var(--cor-texto-secundario); text-decoration: none; }
+.cabecalho__trilha a:hover { color: var(--cor-texto); text-decoration: underline; }
+.cabecalho__separador svg { width: 14px; height: 14px; color: var(--cor-texto-secundario); }
+.cabecalho__atual { margin: 0; overflow: hidden; color: var(--cor-texto); font-size: .8125rem; font-weight: 600; line-height: inherit; text-overflow: ellipsis; }
 .cabecalho__acoes { display: flex; align-items: center; justify-content: flex-end; gap: var(--espaco-8); min-width: 0; }
 .cabecalho__acoes:empty { display: none; }
-.cabecalho__menu { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 var(--alvo-44); min-height: var(--alvo-44); color: inherit; background: transparent; border: 0; border-radius: var(--raio-6); }
+.cabecalho__conta { display: flex; flex-shrink: 0; align-items: center; gap: var(--espaco-12); }
+.cabecalho__divisor { width: 1px; height: 28px; background: var(--cor-borda); }
 .cabecalho__fundo { position: fixed; z-index: 20; inset: 0; border: 0; background: #1a1a1a88; }
-@media (min-width: 1024px) { .cabecalho__menu { display: none; } }
 @media (max-width: 767px) {
   .cabecalho { flex-wrap: wrap; gap: var(--espaco-8); }
+  /* No celular a trilha mostra só a tela atual. */
+  .cabecalho__trilha li:not(:last-child) { display: none; }
+  .cabecalho__conta { gap: var(--espaco-4); }
   .cabecalho__acoes:not(:empty) { order: 3; width: 100%; justify-content: flex-end; }
 }

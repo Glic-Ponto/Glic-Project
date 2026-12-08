@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+
+# Playwright: artefatos temporários (as evidências ficam em e2e/evidencias/)
+e2e/.resultados/
+blob-report/
