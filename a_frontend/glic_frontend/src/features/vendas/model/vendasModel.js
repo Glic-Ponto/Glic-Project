@@ -159,6 +159,18 @@ export async function listarVendas() {
   return ((await dados(api.get("/vendas"))) || []).map(vendaDaApi);
 }
 
+/** Evento disparado quando uma venda ou um pagamento é registrado (o selo do menu se atualiza). */
+export const EVENTO_VENDAS_ALTERADAS = "glic:vendas-alteradas";
+function avisarVendasAlteradas() {
+  window.dispatchEvent(new Event(EVENTO_VENDAS_ALTERADAS));
+}
+
+/** Quantidade de vendas finalizadas que ainda aguardam pagamento (selo do menu lateral). */
+export async function contarVendasAguardandoPagamento() {
+  const lista = (await dados(api.get("/vendas", { params: { status: "FINALIZADA" } }))) || [];
+  return lista.filter(venda => venda.statusPagamento === "AGUARDANDO").length;
+}
+
 export async function obterVenda(id) {
   try {
     return vendaDaApi(await dados(api.get(`/vendas/${encodeURIComponent(id)}`)));
@@ -221,11 +233,14 @@ export async function registrarVenda(dadosVenda, usuario) {
     orcamentoId: dadosVenda.orcamentoId || null,
     pagamento: pagamentoParaApi(dadosVenda.pagamento, total)
   }));
+  avisarVendasAlteradas();
   return vendaDaApi(resposta);
 }
 
 /** Confirma o recebimento de uma venda que estava aguardando pagamento. */
 export async function registrarPagamento(id, usuario) {
   validarUsuario(usuario);
-  return vendaDaApi(await dados(api.patch(`/vendas/${id}/pagamento`)));
+  const venda = vendaDaApi(await dados(api.patch(`/vendas/${id}/pagamento`)));
+  avisarVendasAlteradas();
+  return venda;
 }

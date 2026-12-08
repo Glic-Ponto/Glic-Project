@@ -1,13 +1,23 @@
-.menu-lateral { display: none; background: var(--cor-secundaria); color: var(--cor-superficie); padding: var(--espaco-12); font-size: .8125rem; }
-.menu-lateral__marca { display: flex; align-items: center; justify-content: center; min-height: 112px; padding: var(--espaco-8); }
-.menu-lateral__marca img { display: block; width: 100%; max-width: 176px; height: auto; object-fit: contain; }
-.menu-lateral__links { display: grid; align-content: start; gap: var(--espaco-4); }
-.menu-lateral__item { display: flex; align-items: center; gap: var(--espaco-8); min-height: var(--altura-controle); padding: var(--espaco-controle-y) var(--espaco-8); border-radius: var(--raio-6); color: inherit; text-decoration: none; }
-.menu-lateral__item svg, .menu-lateral__sair svg { flex-shrink: 0; width: 15px; height: 15px; }
-.menu-lateral__item:hover, .menu-lateral__item--ativo { background: var(--cor-secundaria-hover); }
-.menu-lateral__item--ativo { box-shadow: inset 2px 0 var(--cor-primaria); }
-.menu-lateral__sair { display: flex; align-items: center; justify-content: center; gap: var(--espaco-8); min-height: var(--altura-controle); flex-shrink: 0; width: 100%; margin-top: auto; padding: var(--espaco-controle-y) var(--espaco-8); color: inherit; background: transparent; border: 1px solid #525252; border-radius: var(--raio-6); }
-.menu-lateral__sair:hover { background: var(--cor-secundaria-hover); }
-.menu-lateral :focus-visible { outline-color: var(--cor-superficie); }
-.menu-lateral--aberto { display: flex; flex-direction: column; position: fixed; z-index: 30; inset: 0 auto 0 0; width: min(var(--largura-menu), calc(100vw - 48px)); overflow-y: auto; gap: var(--espaco-24); }
-@media (min-width: 1024px) { .menu-lateral { display: flex; flex-direction: column; gap: var(--espaco-16); position: sticky; top: 0; height: 100dvh; overflow-y: auto; } }
+/* Menu lateral (novo padrão): marca, seção "Principal" com as abas e rodapé com "Sair da conta". */
+.menu-lateral { display: none; background: var(--cor-secundaria); color: #e5e5e5; padding: var(--espaco-24) var(--espaco-12) var(--espaco-16); font-size: .875rem; }
+.menu-lateral__marca { display: grid; gap: var(--espaco-8); padding: 0 var(--espaco-8); }
+/* O PNG tem margem transparente em cima e embaixo: recorta para a legenda ficar logo abaixo da marca. */
+.menu-lateral__marca img { display: block; width: 100%; max-width: 168px; height: auto; aspect-ratio: 180 / 58; object-fit: cover; object-position: 50% 50%; }
+.menu-lateral__marca span, .menu-lateral__titulo { color: #a3a3a3; font-size: .625rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.menu-lateral__secao { display: grid; gap: var(--espaco-12); margin-top: var(--espaco-24); }
+.menu-lateral__titulo { margin: 0; padding: 0 var(--espaco-8); }
+.menu-lateral__links { display: grid; gap: var(--espaco-8); margin: 0; padding: 0; list-style: none; }
+.menu-lateral__item { position: relative; display: flex; align-items: center; gap: var(--espaco-12); width: 100%; min-height: 40px; padding: var(--espaco-8); border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.menu-lateral__item svg { flex-shrink: 0; width: 18px; height: 18px; color: #d4d4d4; }
+.menu-lateral__rotulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-lateral__item:hover { background: #262626; }
+.menu-lateral__item--ativo, .menu-lateral__item--ativo:hover { background: var(--cor-secundaria-hover); color: #fff; font-weight: 600; }
+.menu-lateral__item--ativo svg { color: #fff; }
+/* Indicador vermelho encostado na borda esquerda do menu, como no protótipo. */
+.menu-lateral__item--ativo::before { content: ""; position: absolute; left: calc(-1 * var(--espaco-12)); top: 50%; width: 3px; height: 20px; border-radius: 0 2px 2px 0; background: var(--cor-primaria); transform: translateY(-50%); }
+.menu-lateral__selo { flex-shrink: 0; min-width: 22px; padding: 1px 6px; border-radius: 6px; background: #404040; color: #e5e5e5; font-size: .6875rem; font-weight: 600; line-height: 1.5; text-align: center; }
+.menu-lateral__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.menu-lateral__rodape { display: grid; gap: var(--espaco-4); margin-top: auto; padding-top: var(--espaco-16); border-top: 1px solid #3f3f3f; }
+.menu-lateral :focus-visible { outline: 2px solid var(--cor-superficie); outline-offset: 2px; }
+.menu-lateral--aberto { display: flex; flex-direction: column; position: fixed; z-index: 30; inset: 0 auto 0 0; width: min(var(--largura-menu), calc(100vw - 48px)); overflow-y: auto; }
+@media (min-width: 1024px) { .menu-lateral { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; overflow-y: auto; } }

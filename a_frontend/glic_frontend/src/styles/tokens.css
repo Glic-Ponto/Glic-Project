@@ -64,8 +64,8 @@
   :root { --altura-controle: 32px; --espaco-controle-y: .25rem; --espaco-conteudo-x: 1.25rem; }
 }
 @media (min-width: 1024px) {
-  /* Menu estreito das referências: cerca de 1/6 da composição útil de 1024 px. */
-  :root { --largura-menu: 160px; }
+  /* Menu lateral no novo padrão: largura suficiente para ícone, rótulo e selo. */
+  :root { --largura-menu: 216px; }
 }
 @media (pointer: coarse) {
   :root { --altura-controle: 44px; }
