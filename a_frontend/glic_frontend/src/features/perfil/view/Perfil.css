@@ -1,11 +1,11 @@
 .pagina-perfil { min-width: 0; }
-.perfil-coluna { display: grid; gap: var(--espaco-16); width: 100%; max-width: 920px; margin: 0 auto; }
+.perfil-coluna { display: grid; gap: var(--espaco-16); width: 100%; max-width: 57.5rem; margin: 0 auto; }
 .perfil-formularios { background: var(--cor-secundaria); color: var(--cor-superficie); border: 1px solid #525252; border-radius: var(--raio-8); }
 .perfil-identificacao { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espaco-16); margin-bottom: var(--espaco-12); }
 .perfil-identificacao__dados { min-width: 0; flex: 1; }
 .perfil-identificacao__dados h2 { margin-bottom: var(--espaco-4); font-size: var(--texto-h3-tamanho); overflow-wrap: anywhere; }
 .perfil-identificacao__dados p { font-size: var(--texto-legenda-tamanho); }
-.perfil-identificacao__acoes { display: grid; width: 140px; margin-left: auto; gap: var(--espaco-4); }
+.perfil-identificacao__acoes { display: grid; width: 8.75rem; margin-left: auto; gap: var(--espaco-4); }
 .perfil-identificacao__acoes .ui-botao { width: 100%; color: var(--cor-superficie); background: transparent; }
 .perfil-identificacao__acoes .ui-botao--terciario { border-color: #737373; }
 .perfil-identificacao__acoes .ui-botao:hover:not(:disabled) { background: var(--cor-secundaria-hover); }

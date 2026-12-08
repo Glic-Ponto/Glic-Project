@@ -2,9 +2,9 @@
 .pagina-cadastro__senhas { display: grid; gap: var(--espaco-12); }
 .pagina-cadastro__senha { display: grid; gap: var(--espaco-8); align-content: start; }
 .pagina-cadastro__forca { display: grid; gap: .35rem; animation: cadastro-surgir .3s ease both; }
-.pagina-cadastro__forca-barras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.pagina-cadastro__forca-barras span { height: 4px; border-radius: 2px; background: #E7E5E4; transition: background .3s ease; }
-.pagina-cadastro__forca small { color: var(--cor-texto-secundario); font-size: .75rem; }
+.pagina-cadastro__forca-barras { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; }
+.pagina-cadastro__forca-barras span { height: .25rem; border-radius: 2px; background: #E7E5E4; transition: background .3s ease; }
+.pagina-cadastro__forca small { color: var(--cor-texto-secundario); font-size: max(10px, .75rem); }
 .pagina-cadastro__forca--1 span:nth-child(-n+1),
 .pagina-cadastro__forca--2 span:nth-child(-n+2),
 .pagina-cadastro__forca--3 span:nth-child(-n+3),
@@ -13,4 +13,4 @@
 .pagina-cadastro__forca--media { --forca-cor: var(--cor-alerta); }
 .pagina-cadastro__forca--boa { --forca-cor: #4d7c0f; }
 .pagina-cadastro__forca--forte { --forca-cor: var(--cor-sucesso); }
-@keyframes cadastro-surgir { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes cadastro-surgir { from { opacity: 0; transform: translateY(-.25rem); } }

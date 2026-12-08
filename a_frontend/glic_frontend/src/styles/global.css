@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 * { box-sizing: border-box; }
-html { min-width: 320px; background: var(--cor-fundo); }
+/* Escala de todas as telas: os tamanhos estão em rem, então este valor aumenta ou diminui tudo junto (100% = 16px). */
+html { min-width: 320px; font-size: 80%; background: var(--cor-fundo); }
 body { margin: 0; color: var(--cor-texto); background: var(--cor-fundo); font-family: var(--fonte-principal); font-size: var(--texto-corpo-tamanho); line-height: var(--texto-corpo-altura); }
 button, input, select, textarea { font: inherit; }
 button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) { outline-offset: 2px; }
@@ -20,6 +21,6 @@ button:disabled { cursor: not-allowed; }
 input, select, textarea { min-width: 0; }
 button > svg { flex-shrink: 0; }
 @media (max-width: 767px) {
-  input, select, textarea { font-size: 1rem; }
-  .ui-campo input { font-size: 1rem; }
+  input, select, textarea { font-size: 16px; }
+  .ui-campo input { font-size: 16px; }
 }

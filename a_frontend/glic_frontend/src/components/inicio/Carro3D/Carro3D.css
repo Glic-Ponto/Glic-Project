@@ -1,7 +1,7 @@
 .carro3d { position: absolute; inset: 0; }
 .carro3d canvas { display: block; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .8s ease; }
 .carro3d--pronto canvas { opacity: 1; }
-.carro3d__carregando { position: absolute; left: 50%; top: 50%; display: grid; justify-items: center; gap: .5rem; width: 180px; color: rgba(250, 250, 249, .6); font-size: .75rem; letter-spacing: .04em; transform: translate(-50%, -50%); }
+.carro3d__carregando { position: absolute; left: 50%; top: 50%; display: grid; justify-items: center; gap: .5rem; width: 11.25rem; color: rgba(250, 250, 249, .6); font-size: max(10px, .75rem); letter-spacing: .04em; transform: translate(-50%, -50%); }
 .carro3d__barra { width: 100%; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 .carro3d__barra i { display: block; height: 100%; background: var(--cor-primaria); transform-origin: left; transition: transform .2s ease; }
 .carro3d__alternativa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }

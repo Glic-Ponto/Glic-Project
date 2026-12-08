@@ -27,13 +27,13 @@
   --texto-tabela-tamanho: .8125rem;
   --texto-tabela-peso: 400;
   --texto-tabela-altura: 1.4;
-  --texto-rotulo-tamanho: .75rem;
+  --texto-rotulo-tamanho: max(10px, .75rem);
   --texto-rotulo-peso: 500;
   --texto-rotulo-altura: 1.4;
   --texto-botao-tamanho: .8125rem;
   --texto-botao-peso: 600;
   --texto-botao-altura: 1.25;
-  --texto-legenda-tamanho: .75rem;
+  --texto-legenda-tamanho: max(10px, .75rem);
   --texto-legenda-peso: 400;
   --texto-legenda-altura: 1.4;
   --texto-kpi-tamanho: 1.5rem;
@@ -46,8 +46,8 @@
   --espaco-24: 1.5rem;
   --espaco-32: 2rem;
   --espaco-48: 3rem;
-  --raio-6: 3px;
-  --raio-8: 4px;
+  --raio-6: .1875rem;
+  --raio-8: .25rem;
   --sombra-card: none;
   --alvo-44: 44px;
   --altura-controle: 44px;
@@ -57,15 +57,15 @@
   --padding-card: .75rem;
   --borda-1: 1px solid var(--cor-borda);
   --foco-anel: 2px solid var(--cor-texto);
-  --altura-cabecalho: 56px;
-  --largura-menu: 248px;
+  --altura-cabecalho: 3.5rem;
+  --largura-menu: 15.5rem;
 }
 @media (min-width: 768px) {
-  :root { --altura-controle: 32px; --espaco-controle-y: .25rem; --espaco-conteudo-x: 1.25rem; }
+  :root { --altura-controle: 2rem; --espaco-controle-y: .25rem; --espaco-conteudo-x: 1.25rem; }
 }
 @media (min-width: 1024px) {
   /* Menu lateral no novo padrão: largura suficiente para ícone, rótulo e selo. */
-  :root { --largura-menu: 216px; }
+  :root { --largura-menu: 13.5rem; }
 }
 @media (pointer: coarse) {
   :root { --altura-controle: 44px; }
