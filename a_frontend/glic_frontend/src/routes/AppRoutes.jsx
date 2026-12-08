@@ -4,15 +4,15 @@ import { rotas } from "../constants/rotas";
 import RotaPrivada from "./RotaPrivada";
 import LayoutAutenticacao from "../components/layout/LayoutAutenticacao/LayoutAutenticacao";
 import LayoutInterno from "../components/layout/LayoutInterno/LayoutInterno";
-import Login from "../pages/Login/Login";
-import Cadastro from "../pages/Cadastro/Cadastro";
-import Perfil from "../pages/Perfil/Perfil";
-import Dashboard from "../pages/Dashboard/Dashboard";
-import Estoque from "../pages/Estoque/Estoque";
-import NovaVenda from "../pages/NovaVenda/NovaVenda";
-import Vendas from "../pages/Vendas/Vendas";
-import ComprovanteVendaPage from "../pages/ComprovanteVenda/ComprovanteVendaPage";
-import Usuarios from "../pages/Usuarios/Usuarios";
+import Login from "../features/autenticacao/view/Login";
+import Cadastro from "../features/autenticacao/view/Cadastro";
+import Perfil from "../features/perfil/view/Perfil";
+import Dashboard from "../features/dashboard/view/Dashboard";
+import Estoque from "../features/estoque/view/Estoque";
+import NovaVenda from "../features/novaVenda/view/NovaVenda";
+import Vendas from "../features/vendas/view/Vendas";
+import ComprovanteVendaPage from "../features/vendas/view/ComprovanteVendaPage";
+import Usuarios from "../features/usuarios/view/Usuarios";
 
 function TelaPendente({ titulo }) {
   return <section className="pagina-pendente" aria-labelledby="titulo-pendente"><h1 id="titulo-pendente">{titulo}</h1><p>A tela será implementada na próxima rodada.</p></section>;

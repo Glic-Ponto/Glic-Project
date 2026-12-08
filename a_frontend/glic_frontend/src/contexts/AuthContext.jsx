@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState } from "react";
-import { autenticar, atualizarSenha as atualizarSenhaServico, atualizarUsuario, registrarUsuario } from "../services/authService";
+import { autenticar, atualizarSenha as atualizarSenhaServico, atualizarUsuario, registrarUsuario } from "../features/autenticacao/model/authModel";
 
 // A sessão fica no sessionStorage: recarregar a página mantém o login; fechar a aba encerra.
 const CHAVE_SESSAO = "glic.sessao";
