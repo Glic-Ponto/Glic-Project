@@ -130,7 +130,7 @@ export default function EtapaPagamento({ estado, atualizar, usuario, numero, tot
       <div className="nv-resumo__topo">
         <div>
           <h3 id="nv-resumo-pagamento">Resumo do pagamento</h3>
-          <p>{(estado.orcamentoId ? "Orçamento " + estado.orcamentoId : "Pedido " + (numero || "novo")) + " · " + quantidade + (quantidade === 1 ? " item" : " itens")}</p>
+          <p>{(estado.orcamentoId ? "Orçamento " + estado.orcamentoNumero : "Pedido " + (numero || "novo")) + " · " + quantidade + (quantidade === 1 ? " item" : " itens")}</p>
         </div>
       </div>
       <ul className="nv-itens nv-itens--simples">

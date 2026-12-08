@@ -23,7 +23,6 @@
 .vendas__num { text-align: right !important; white-space: nowrap; }
 .vendas__itens-nomes { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vendas__vazio-texto { color: var(--vd-texto-3); }
-.vendas__origem { display: block; margin-top: 6px; color: var(--vd-texto-3); font-size: .6875rem !important; }
 .vendas__acoes { text-align: right; white-space: nowrap; }
 .vendas__acoes > * + * { margin-left: 6px; }
 .vendas__acoes .vd-icone-botao { vertical-align: middle; }

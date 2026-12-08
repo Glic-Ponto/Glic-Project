@@ -1,57 +1,43 @@
-import { requisicao } from "./api";
+import { api, dados } from "./api";
+
+// Mensagens próprias da tela para os casos mais comuns; nos demais vale a mensagem do servidor.
+function traduzir(erro, mensagens) {
+  if (erro.status && mensagens[erro.status]) erro.message = mensagens[erro.status];
+  return erro;
+}
 
 export async function autenticar(email, senha) {
   try {
-    return await requisicao("/usuarios/login", {
-      method: "POST",
-      body: JSON.stringify({ email: email.trim(), senha })
-    });
+    return await dados(api.post("/usuarios/login", { email: email.trim(), senha }));
   } catch (erro) {
-    if (erro.status === 401) throw new Error("E-mail ou senha incorretos. Confira os dados e tente novamente.");
-    if (erro.status === 403) throw new Error("Esta conta está inativa e não pode ser acessada.");
-    throw erro;
+    throw traduzir(erro, {
+      401: "E-mail ou senha incorretos. Confira os dados e tente novamente.",
+      403: "Esta conta está inativa e não pode ser acessada."
+    });
   }
 }
 
 export async function registrarUsuario({ nome, email, senha }) {
   try {
-    return await requisicao("/usuarios/cadastro", {
-      method: "POST",
-      body: JSON.stringify({ nome: nome.trim(), email: email.trim(), senha })
-    });
+    return await dados(api.post("/usuarios/cadastro", { nome: nome.trim(), email: email.trim(), senha }));
   } catch (erro) {
-    if (erro.status === 409) throw new Error("Já existe um usuário com este e-mail.");
-    throw erro;
+    throw traduzir(erro, { 409: "Já existe um usuário com este e-mail." });
   }
 }
 
 export async function atualizarUsuario(id, alteracoes) {
   try {
-    return await requisicao(`/usuarios/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(alteracoes)
-    });
+    return await dados(api.put(`/usuarios/${id}`, alteracoes));
   } catch (erro) {
-    if (erro.status === 404) throw new Error("Usuário não encontrado.");
-    if (erro.status === 409) throw new Error("Já existe um usuário com este e-mail.");
-    throw erro;
+    throw traduzir(erro, { 404: "Usuário não encontrado.", 409: "Já existe um usuário com este e-mail." });
   }
 }
 
 export async function atualizarSenha(id, senhaAtual, senhaNova) {
   try {
-    await requisicao(`/usuarios/${id}/senha`, {
-      method: "PUT",
-      body: JSON.stringify({ senhaAtual, senhaNova })
-    });
+    await api.put(`/usuarios/${id}/senha`, { senhaAtual, senhaNova });
     return true;
   } catch (erro) {
-    if (erro.status === 401) throw new Error("A senha atual está incorreta.");
-    if (erro.status === 404) throw new Error("Usuário não encontrado.");
-    throw erro;
+    throw traduzir(erro, { 401: "A senha atual está incorreta.", 404: "Usuário não encontrado." });
   }
-}
-
-export function criarSessao(usuario) {
-  return { usuario, token: `mock-${usuario.id}-${Date.now()}` };
 }

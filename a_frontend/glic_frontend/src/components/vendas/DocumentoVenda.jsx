@@ -70,7 +70,6 @@ export default function DocumentoVenda({ venda, onFechar, rotuloId = "documento-
 
     <footer className="documento-venda__rodape">
       <p>{orcamento ? "Orçamento não fiscal · Valores sujeitos a alteração" : "Comprovante não fiscal · Não substitui a nota fiscal"}</p>
-      {venda.origem === "local" && <p>Registro salvo somente neste navegador.</p>}
     </footer>
   </article>;
 }

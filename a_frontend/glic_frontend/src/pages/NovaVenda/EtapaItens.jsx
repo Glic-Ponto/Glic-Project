@@ -88,8 +88,8 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
     setSalvando(true); limparMensagem();
     try {
       const orcamento = await salvarOrcamento({ id: estado.orcamentoId, cliente: estado.cliente, veiculo: estado.veiculo, itens, desconto: totais.desconto, observacao: estado.observacao }, usuario);
-      atualizar({ orcamentoId: orcamento.id });
-      setMensagem({ tipo: "sucesso", texto: "Orçamento " + orcamento.id + " salvo. Ele aparece em Vendas como “Orçamento”." });
+      atualizar({ orcamentoId: orcamento.id, orcamentoNumero: orcamento.numero });
+      setMensagem({ tipo: "sucesso", texto: "Orçamento " + orcamento.numero + " salvo. Ele aparece em Vendas como “Orçamento”." });
     } catch (erro) {
       setMensagem({ tipo: "erro", texto: erro.message });
     } finally {
@@ -205,7 +205,7 @@ export default function EtapaItens({ estado, atualizar, produtos, carregando, us
       <div className="nv-resumo__topo">
         <div>
           <h3 id="nv-resumo-titulo">Resumo da venda</h3>
-          <p>{(estado.orcamentoId ? "Orçamento " + estado.orcamentoId : "Pedido " + (numero || "novo")) + " · Atendimento no balcão"}</p>
+          <p>{(estado.orcamentoId ? "Orçamento " + estado.orcamentoNumero : "Pedido " + (numero || "novo")) + " · Atendimento no balcão"}</p>
         </div>
         <span className="nv-contador" aria-label={itens.length + " itens"}>{dois(itens.length)}</span>
       </div>

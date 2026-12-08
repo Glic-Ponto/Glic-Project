@@ -1,4 +1,4 @@
-import { requisicao } from "./api";
+import { api, dados } from "./api";
 
 const inicioDia = (data) => new Date(data.getFullYear(), data.getMonth(), data.getDate());
 const fimDia = (data) => new Date(data.getFullYear(), data.getMonth(), data.getDate(), 23, 59, 59, 999);
@@ -30,5 +30,5 @@ export async function obterResumoDashboard(periodo = "hoje", personalizado) {
     params.set("inicio", personalizado.inicio);
     params.set("fim", personalizado.fim);
   }
-  return requisicao(`/dashboard/resumo?${params.toString()}`);
+  return dados(api.get(`/dashboard/resumo?${params.toString()}`));
 }

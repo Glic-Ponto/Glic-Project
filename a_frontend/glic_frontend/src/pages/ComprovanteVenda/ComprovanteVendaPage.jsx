@@ -30,9 +30,7 @@ export default function ComprovanteVendaPage() {
       setVenda(resultado);
     }).catch(falha => {
       if (!ativo) return;
-      setErro(falha.codigo === "VENDA_NAO_ENCONTRADA"
-        ? "Venda não encontrada. Orçamentos e vendas só de serviços ficam salvos apenas no navegador em que foram criados."
-        : "Não foi possível conectar ao servidor para carregar a venda. Tente novamente.");
+      setErro(falha.codigo === "VENDA_NAO_ENCONTRADA" ? "Venda não encontrada." : falha.message);
     }).finally(() => { if (ativo) setCarregando(false); });
     return () => { ativo = false; };
   }, [id, tentativa]);

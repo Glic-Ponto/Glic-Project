@@ -17,6 +17,7 @@ const estadoInicial = () => ({
   etapa: 1,
   operacaoId: novoId(),
   orcamentoId: null,
+  orcamentoNumero: null,
   cliente: { nome: "", telefone: "" },
   veiculo: { modelo: "", tipo: "", ano: "", cor: "", placa: "" },
   itens: [],
@@ -91,6 +92,7 @@ export default function NovaVenda() {
           base = {
             ...estadoInicial(),
             orcamentoId: orcamento.id,
+            orcamentoNumero: orcamento.numero,
             cliente: { nome: orcamento.cliente?.nome || "", telefone: orcamento.cliente?.telefone || "" },
             veiculo: { modelo: "", tipo: "", ano: "", cor: "", placa: "", ...orcamento.veiculo },
             itens: orcamento.itens,
@@ -100,7 +102,7 @@ export default function NovaVenda() {
         }
         const origem = base || estadoRef.current;
         const sincronizado = sincronizarItens(origem.itens, copia);
-        const avisos = [...(orcamento ? ["Orçamento " + orcamento.id + " retomado."] : []), ...sincronizado.avisos];
+        const avisos = [...(orcamento ? ["Orçamento " + orcamento.numero + " retomado."] : []), ...sincronizado.avisos];
         setEstado({ ...origem, itens: sincronizado.itens, etapa: origem.etapa === 2 && !sincronizado.itens.length ? 1 : origem.etapa });
         if (avisos.length) setAviso(avisos.join(" "));
         if (orcamento) {
@@ -123,7 +125,7 @@ export default function NovaVenda() {
 
   const vendaPrevia = useMemo(() => ({
     id: estado.orcamentoId || "previa",
-    numero: estado.orcamentoId || numero || "novo",
+    numero: estado.orcamentoNumero || numero || "novo",
     status: "orcamento",
     data: new Date().toISOString(),
     usuarioNome: usuario?.nome,
@@ -192,7 +194,7 @@ export default function NovaVenda() {
 
     {etapa !== 3 && <footer className="nv-rodape">
       <span>Preços de produtos conforme o estoque · Serviços com valor informado pelo vendedor</span>
-      <span>{estado.orcamentoId ? "Orçamento " + estado.orcamentoId + " em edição" : "Venda em andamento"}</span>
+      <span>{estado.orcamentoId ? "Orçamento " + estado.orcamentoNumero + " em edição" : "Venda em andamento"}</span>
     </footer>}
 
     {previa && <ModalDocumento venda={vendaPrevia} onFechar={() => setPrevia(false)} rotuloFechar="Voltar para a venda" semImprimir />}

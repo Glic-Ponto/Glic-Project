@@ -1,18 +1,38 @@
 import { createContext, useContext, useMemo, useState } from "react";
-import { autenticar, atualizarSenha as atualizarSenhaServico, atualizarUsuario, criarSessao, registrarUsuario } from "../services/authService";
+import { autenticar, atualizarSenha as atualizarSenhaServico, atualizarUsuario, registrarUsuario } from "../services/authService";
+
+// A sessão fica no sessionStorage: recarregar a página mantém o login; fechar a aba encerra.
+const CHAVE_SESSAO = "glic.sessao";
+function lerSessao() {
+  try {
+    const bruto = window.sessionStorage.getItem(CHAVE_SESSAO);
+    const sessao = bruto ? JSON.parse(bruto) : null;
+    return sessao?.usuario?.id ? sessao : null;
+  } catch {
+    return null;
+  }
+}
+function gravarSessao(sessao) {
+  try {
+    if (sessao) window.sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
+    else window.sessionStorage.removeItem(CHAVE_SESSAO);
+  } catch {
+    // Sem acesso ao armazenamento: a sessão continua só em memória.
+  }
+}
 
 const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
-  // Sessão mock em memória: ao reiniciar/recarregar o app, começa na tela de login.
-  const [sessao, setSessao] = useState(null);
+  const [sessao, setSessao] = useState(lerSessao);
 
   function salvarSessao(novaSessao) {
+    gravarSessao(novaSessao);
     setSessao(novaSessao);
   }
 
   async function entrar(email, senha) {
     const usuario = await autenticar(email, senha);
-    salvarSessao(criarSessao(usuario));
+    salvarSessao({ usuario });
     return usuario;
   }
 
@@ -25,24 +45,23 @@ export function AuthProvider({ children }) {
   }
 
   async function atualizarPerfil(alteracoes) {
-    if (!sessao?.usuario?.id) throw new Error("[texto a definir]");
+    if (!sessao?.usuario?.id) throw new Error("Sua sessão terminou. Entre novamente.");
     const usuario = await atualizarUsuario(sessao.usuario.id, alteracoes);
     salvarSessao({ ...sessao, usuario });
     return usuario;
   }
 
   async function alterarSenha(senhaAtual, senhaNova) {
-    if (!sessao?.usuario?.id) throw new Error("[texto a definir]");
+    if (!sessao?.usuario?.id) throw new Error("Sua sessão terminou. Entre novamente.");
     return atualizarSenhaServico(sessao.usuario.id, senhaAtual, senhaNova);
   }
 
   function sair() {
-    setSessao(null);
+    salvarSessao(null);
   }
 
   const value = useMemo(() => ({
     usuario: sessao?.usuario ?? null,
-    token: sessao?.token ?? null,
     entrar,
     trocarConta,
     cadastrar,

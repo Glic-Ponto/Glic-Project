@@ -11,8 +11,7 @@ import Abas from "../../components/ui/Abas/Abas";
 import Paginacao from "../../components/ui/Paginacao/Paginacao";
 import EstadoVazio from "../../components/ui/EstadoVazio/EstadoVazio";
 import Botao from "../../components/ui/Botao/Botao";
-import { atualizarProduto, cadastrarProduto, listarProdutos } from "../../services/estoqueService";
-import { movimentacoesMock } from "../../mocks/estoque";
+import { atualizarProduto, cadastrarProduto, listarMovimentacoes, listarProdutos } from "../../services/estoqueService";
 import { useAuth } from "../../contexts/AuthContext";
 import { textos } from "../../constants/textos";
 import DialogoVenda from "../../components/vendas/DialogoVenda";
@@ -81,6 +80,18 @@ export default function Estoque() {
   const baixos = produtos.filter((p) => p.quantidade > 0 && p.quantidade <= p.minimo).length;
   const semEstoque = produtos.filter((p) => p.quantidade === 0).length;
   const produtoAtual = selecionado ? produtos.find((p) => p.id === selecionado.id) || selecionado : null;
+  const [movimentacoes, setMovimentacoes] = useState({ carregando: false, lista: [], erro: "" });
+  const idProdutoAtual = produtoAtual?.id;
+  const quantidadeAtual = produtoAtual?.quantidade;
+  useEffect(() => {
+    if (aba !== "movimentacoes" || idProdutoAtual == null) return undefined;
+    let ativo = true;
+    setMovimentacoes({ carregando: true, lista: [], erro: "" });
+    listarMovimentacoes(idProdutoAtual)
+      .then(lista => { if (ativo) setMovimentacoes({ carregando: false, lista, erro: "" }); })
+      .catch(falha => { if (ativo) setMovimentacoes({ carregando: false, lista: [], erro: falha.message }); });
+    return () => { ativo = false; };
+  }, [aba, idProdutoAtual, quantidadeAtual]);
   const abas = [{ id: "geral", label: t.geral }, { id: "movimentacoes", label: t.movimentacoes }, { id: "fornecedores", label: t.fornecedores }];
 
   function estadoProduto(produto) {
@@ -122,7 +133,11 @@ export default function Estoque() {
     if (!arquivo) return;
     if (!tiposImagem.includes(arquivo.type)) { setErrosFormulario(atual => ({ ...atual, imagem: "Use uma imagem JPG, PNG ou WebP." })); evento.target.value = ""; return; }
     if (arquivo.size > tamanhoMaximoImagem) { setErrosFormulario(atual => ({ ...atual, imagem: "A imagem deve ter no máximo 5 MB." })); evento.target.value = ""; return; }
-    alterarCampo("imagem", URL.createObjectURL(arquivo));
+    // Guarda a imagem em base64 (data URL), formato que o backend armazena.
+    const leitor = new FileReader();
+    leitor.onload = () => alterarCampo("imagem", leitor.result);
+    leitor.onerror = () => setErrosFormulario(atual => ({ ...atual, imagem: "Não foi possível ler a imagem." }));
+    leitor.readAsDataURL(arquivo);
   }
   async function salvarProduto(evento) {
     evento.preventDefault();
@@ -175,7 +190,7 @@ export default function Estoque() {
           <Abas abas={abas} ativa={aba} onChange={setAba} />
           <div className="estoque__aba-conteudo" role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
             {aba === "geral" && <><h3>{t.detalhesProduto}</h3><dl><dt>Categoria</dt><dd>{produtoAtual.categoria}</dd><dt>Marca</dt><dd>{produtoAtual.marca}</dd><dt>Preço unitário</dt><dd>{moeda(produtoAtual.preco)}</dd><dt>Quantidade</dt><dd>{produtoAtual.quantidade} {produtoAtual.unidade}</dd><dt>Estoque mínimo</dt><dd>{produtoAtual.minimo} {produtoAtual.unidade}</dd></dl></>}
-            {aba === "movimentacoes" && (movimentacoesMock.filter((m) => m.produtoId === produtoAtual.id).length ? <ul>{movimentacoesMock.filter((m) => m.produtoId === produtoAtual.id).map((m) => <li key={m.id}>{m.tipo}: {m.quantidade} · {new Date(m.data).toLocaleDateString("pt-BR")}</li>)}</ul> : <EstadoVazio texto={t.semMovimentacoes} />)}
+            {aba === "movimentacoes" && (movimentacoes.carregando ? <p role="status">Carregando movimentações…</p> : movimentacoes.erro ? <p role="alert">{movimentacoes.erro}</p> : movimentacoes.lista.length ? <ul>{movimentacoes.lista.map((m) => <li key={m.id}>{m.tipo}: {m.quantidade} · {new Date(m.data).toLocaleDateString("pt-BR")}</li>)}</ul> : <EstadoVazio texto={t.semMovimentacoes} />)}
             {aba === "fornecedores" && (produtoAtual.fornecedor?.trim() ? <section className="estoque__fornecedor"><h3>Fornecedor do produto</h3><p>{produtoAtual.fornecedor}</p></section> : <EstadoVazio texto={t.semFornecedores} />)}
           </div>
           <div className="estoque__acoes">{podeCadastrar && <Botao variante="secundario" onClick={abrirEditarProduto}>{t.editarProduto}</Botao>}</div>
