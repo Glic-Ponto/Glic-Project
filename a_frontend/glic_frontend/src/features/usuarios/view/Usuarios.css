@@ -18,4 +18,3 @@
 .usuarios__campo-status > span { font-size: var(--texto-rotulo-tamanho); font-weight: var(--texto-rotulo-peso); line-height: var(--texto-rotulo-altura); }
 .usuarios__campo-status small { color: #92400e; }
 .usuarios__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.usuarios__campo-status small.usuarios__aviso-propria { color: var(--cor-texto-secundario); }

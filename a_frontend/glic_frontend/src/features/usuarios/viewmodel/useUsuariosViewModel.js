@@ -5,7 +5,7 @@ import { listarUsuarios } from "../model/usuariosModel";
 
 /** ViewModel da tela Usuarios: lista, busca, permissões e controle dos modais. A View só exibe. */
 export function useUsuariosViewModel() {
-  const { usuario: logado, sincronizarUsuario } = useAuth();
+  const { usuario: logado, sincronizarUsuario, sair } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -36,7 +36,8 @@ export function useUsuariosViewModel() {
       const lista = existe ? atual.map(u => (u.id === salvo.id ? salvo : u)) : [...atual, salvo];
       return lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
     });
-    if (ehProprio(salvo)) sincronizarUsuario(salvo);
+    // Própria conta: atualiza a sessão (a rota redireciona se o perfil perder acesso); conta inativa encerra a sessão.
+    if (ehProprio(salvo)) { if (salvo.ativo === false) { sair(); return; } sincronizarUsuario(salvo); }
     setSucesso(modal?.modo === "novo" ? `Usuário ${salvo.nome} cadastrado.` : `Usuário ${salvo.nome} atualizado.`);
     setModal(null);
   }
