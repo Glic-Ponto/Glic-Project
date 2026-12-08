@@ -2,18 +2,24 @@ package school.sptech.glic.config;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
+import school.sptech.glic.entity.Cliente;
 import school.sptech.glic.entity.Despesa;
 import school.sptech.glic.entity.EntradaEstoque;
 import school.sptech.glic.entity.ItemVenda;
+import school.sptech.glic.entity.MovimentacaoEstoque;
 import school.sptech.glic.entity.MovimentacaoFinanceira;
 import school.sptech.glic.entity.Produto;
 import school.sptech.glic.entity.Usuario;
+import school.sptech.glic.entity.Veiculo;
 import school.sptech.glic.entity.Venda;
+import school.sptech.glic.repository.ClienteRepository;
 import school.sptech.glic.repository.DespesaRepository;
 import school.sptech.glic.repository.EntradaEstoqueRepository;
+import school.sptech.glic.repository.MovimentacaoEstoqueRepository;
 import school.sptech.glic.repository.MovimentacaoFinanceiraRepository;
 import school.sptech.glic.repository.ProdutoRepository;
 import school.sptech.glic.repository.UsuarioRepository;
+import school.sptech.glic.repository.VeiculoRepository;
 import school.sptech.glic.repository.VendaRepository;
 
 import java.time.LocalDate;
@@ -29,6 +35,9 @@ public class DataInitializer implements CommandLineRunner {
     private final VendaRepository vendaRepository;
     private final MovimentacaoFinanceiraRepository movimentacaoRepository;
     private final DespesaRepository despesaRepository;
+    private final MovimentacaoEstoqueRepository movimentacaoEstoqueRepository;
+    private final ClienteRepository clienteRepository;
+    private final VeiculoRepository veiculoRepository;
 
     public DataInitializer(
             UsuarioRepository usuarioRepository,
@@ -36,7 +45,10 @@ public class DataInitializer implements CommandLineRunner {
             EntradaEstoqueRepository entradaEstoqueRepository,
             VendaRepository vendaRepository,
             MovimentacaoFinanceiraRepository movimentacaoRepository,
-            DespesaRepository despesaRepository
+            DespesaRepository despesaRepository,
+            MovimentacaoEstoqueRepository movimentacaoEstoqueRepository,
+            ClienteRepository clienteRepository,
+            VeiculoRepository veiculoRepository
     ) {
         this.usuarioRepository = usuarioRepository;
         this.produtoRepository = produtoRepository;
@@ -44,6 +56,9 @@ public class DataInitializer implements CommandLineRunner {
         this.vendaRepository = vendaRepository;
         this.movimentacaoRepository = movimentacaoRepository;
         this.despesaRepository = despesaRepository;
+        this.movimentacaoEstoqueRepository = movimentacaoEstoqueRepository;
+        this.clienteRepository = clienteRepository;
+        this.veiculoRepository = veiculoRepository;
     }
 
     @Override
@@ -73,6 +88,10 @@ public class DataInitializer implements CommandLineRunner {
         EntradaEstoque entrada2 = new EntradaEstoque(multimidia, hoje.minusDays(3).atTime(10, 0), 5, 520.0, "Pioneer Distribuidora", "Centrais multimídia 9 pol");
         EntradaEstoque entrada3 = new EntradaEstoque(cameraRe, hoje.minusDays(7).atTime(14, 0), 6, 110.0, "TechCar Acessórios", "Câmeras de ré HD");
         entradaEstoqueRepository.saveAll(List.of(entrada1, entrada2, entrada3));
+        for (EntradaEstoque entrada : List.of(entrada1, entrada2, entrada3)) {
+            movimentacaoEstoqueRepository.save(new MovimentacaoEstoque(entrada.getProduto(), null, MovimentacaoEstoque.ENTRADA,
+                    entrada.getQuantidade(), entrada.getDataEntrada(), entrada.getObservacao()));
+        }
 
         // 4. Popular tabelas VENDA, ITEM_VENDA e MOVIMENTACAO_FINANCEIRA (RECEITA)
         registrarVendaInicial(funcionario, hoje.atTime(9, 30), 10.0, "PIX", "Aplicação película + câmera", List.of(
@@ -80,7 +99,7 @@ public class DataInitializer implements CommandLineRunner {
                 criarItem(cameraRe, 1, 220.0)
         ));
 
-        registrarVendaInicial(gestor, hoje.atTime(14, 15), 40.0, "CARTAO", "Kit multimídia completo", List.of(
+        registrarVendaInicial(gestor, hoje.atTime(14, 15), 40.0, "CREDITO", "Kit multimídia completo", List.of(
                 criarItem(multimidia, 1, 890.0),
                 criarItem(sensor, 1, 160.0)
         ));
@@ -89,7 +108,7 @@ public class DataInitializer implements CommandLineRunner {
                 criarItem(pelicula, 3, 180.0)
         ));
 
-        registrarVendaInicial(funcionario, hoje.minusDays(5).atTime(16, 20), 50.0, "CARTAO", "Instalação multimídia e câmera", List.of(
+        registrarVendaInicial(funcionario, hoje.minusDays(5).atTime(16, 20), 50.0, "CREDITO", "Instalação multimídia e câmera", List.of(
                 criarItem(multimidia, 2, 890.0),
                 criarItem(cameraRe, 2, 220.0)
         ));
@@ -99,6 +118,36 @@ public class DataInitializer implements CommandLineRunner {
                 criarItem(sensor, 2, 160.0)
         ));
 
+        // Venda com serviço aguardando pagamento e um orçamento em aberto, com cliente e veículo.
+        Cliente cliente = clienteRepository.save(new Cliente("Marcos Oliveira", "(11) 98888-1234"));
+        Veiculo veiculo = new Veiculo();
+        veiculo.setCliente(cliente);
+        veiculo.setModelo("Onix");
+        veiculo.setTipo("Hatch");
+        veiculo.setPlaca("FHK2B34");
+        veiculo.setAno("2021");
+        veiculo.setCor("Prata");
+        veiculo = veiculoRepository.save(veiculo);
+
+        Venda pendente = registrarVendaInicial(funcionario, agora.minusMinutes(20), 0.0, "PIX", "Cliente paga na retirada", List.of(
+                criarItem(pelicula, 1, 180.0),
+                criarServico("Aplicação de película", "Vidros laterais e traseiro", "Hatch", 150.0)
+        ), cliente, veiculo, false);
+
+        Venda orcamento = new Venda();
+        orcamento.setUsuario(gestor);
+        orcamento.setCliente(cliente);
+        orcamento.setVeiculo(veiculo);
+        orcamento.setStatus(Venda.STATUS_ORCAMENTO);
+        orcamento.setDataVenda(hoje.minusDays(1).atTime(15, 0));
+        orcamento.setObservacao("Cliente vai confirmar a cor da película");
+        orcamento.adicionarItem(criarItem(multimidia, 1, 890.0));
+        orcamento.adicionarItem(criarServico("Instalação de central multimídia", "Painel", "Hatch", 200.0));
+        orcamento.setSubtotal(1090.0);
+        orcamento.setDesconto(0.0);
+        orcamento.setValorTotal(1090.0);
+        vendaRepository.save(orcamento);
+
         // 5. Popular tabelas MOVIMENTACAO_FINANCEIRA (DESPESA) e DESPESA
         registrarDespesaInicial("Compra de bobinas de película", "Fornecedores", "3M Auto Film", 320.0, "PIX", "PAGA", hoje.atTime(8, 30));
         registrarDespesaInicial("Reposição de centrais multimídia", "Fornecedores", "Pioneer Distribuidora", 1200.0, "TRANSFERENCIA", "PAGA", hoje.minusDays(3).atTime(10, 0));
@@ -107,11 +156,26 @@ public class DataInitializer implements CommandLineRunner {
 
     private ItemVenda criarItem(Produto produto, int quantidade, double precoUnitario) {
         ItemVenda item = new ItemVenda();
+        item.setTipo(ItemVenda.TIPO_PRODUTO);
         item.setProduto(produto);
+        item.setDescricao(produto.getNome());
         item.setQuantidade(quantidade);
         item.setPrecoUnitario(precoUnitario);
         item.setDesconto(0.0);
         item.setSubtotal(precoUnitario * quantidade);
+        return item;
+    }
+
+    private ItemVenda criarServico(String descricao, String area, String tipoVeiculo, double preco) {
+        ItemVenda item = new ItemVenda();
+        item.setTipo(ItemVenda.TIPO_SERVICO);
+        item.setDescricao(descricao);
+        item.setArea(area);
+        item.setTipoVeiculo(tipoVeiculo);
+        item.setQuantidade(1);
+        item.setPrecoUnitario(preco);
+        item.setDesconto(0.0);
+        item.setSubtotal(preco);
         return item;
     }
 
@@ -123,6 +187,20 @@ public class DataInitializer implements CommandLineRunner {
             String observacao,
             List<ItemVenda> itens
     ) {
+        registrarVendaInicial(usuario, dataVenda, desconto, formaPagamento, observacao, itens, null, null, true);
+    }
+
+    private Venda registrarVendaInicial(
+            Usuario usuario,
+            LocalDateTime dataVenda,
+            double desconto,
+            String formaPagamento,
+            String observacao,
+            List<ItemVenda> itens,
+            Cliente cliente,
+            Veiculo veiculo,
+            boolean pago
+    ) {
         double subtotal = 0.0;
         Venda venda = new Venda();
         venda.setUsuario(usuario);
@@ -130,16 +208,34 @@ public class DataInitializer implements CommandLineRunner {
         venda.setDesconto(desconto);
         venda.setFormaPagamento(formaPagamento);
         venda.setObservacao(observacao);
+        venda.setCliente(cliente);
+        venda.setVeiculo(veiculo);
+        venda.setStatus(Venda.STATUS_FINALIZADA);
+        venda.setStatusPagamento(pago ? Venda.PAGAMENTO_PAGO : Venda.PAGAMENTO_AGUARDANDO);
+        venda.setDataPagamento(pago ? dataVenda : null);
+        venda.setParcelas(1);
 
         for (ItemVenda item : itens) {
             subtotal += item.getSubtotal();
             venda.adicionarItem(item);
         }
 
+        venda.setSubtotal(subtotal);
         venda.setValorTotal(subtotal - desconto);
+        venda.setTotalCobrado(subtotal - desconto);
+        venda.setValorParcela(subtotal - desconto);
         Venda vendaSalva = vendaRepository.save(venda);
 
-        String codigo = String.format("V-%04d", vendaSalva.getIdVenda());
+        String codigo = String.format("#%04d", vendaSalva.getIdVenda());
+        for (ItemVenda item : vendaSalva.getItens()) {
+            if (item.getProduto() != null) {
+                movimentacaoEstoqueRepository.save(new MovimentacaoEstoque(item.getProduto(), vendaSalva,
+                        MovimentacaoEstoque.SAIDA_VENDA, -item.getQuantidade(), dataVenda, "Venda " + codigo));
+            }
+        }
+        if (!pago) {
+            return vendaSalva;
+        }
         MovimentacaoFinanceira receita = new MovimentacaoFinanceira(
                 vendaSalva,
                 "RECEITA",
@@ -150,6 +246,7 @@ public class DataInitializer implements CommandLineRunner {
                 "Vendas"
         );
         movimentacaoRepository.save(receita);
+        return vendaSalva;
     }
 
     private void registrarDespesaInicial(

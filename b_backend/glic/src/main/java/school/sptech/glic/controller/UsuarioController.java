@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -20,6 +22,9 @@ import school.sptech.glic.dto.UsuarioLoginRequestDto;
 import school.sptech.glic.dto.UsuarioResponseDto;
 import school.sptech.glic.dto.UsuarioSenhaRequestDto;
 import school.sptech.glic.service.UsuarioService;
+
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/usuarios")
@@ -87,5 +92,36 @@ public class UsuarioController {
     ) {
         usuarioService.atualizarSenha(id, dto);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping
+    @Operation(summary = "Listar usuários", description = "Retorna todos os usuários cadastrados, sem a senha.")
+    @ApiResponse(responseCode = "200", description = "Lista retornada")
+    public ResponseEntity<List<UsuarioResponseDto>> listar() {
+        return ResponseEntity.ok(usuarioService.listar());
+    }
+
+    @PatchMapping("/{id}/status")
+    @Operation(summary = "Ativar ou desativar usuário", description = "Corpo: { \"ativo\": true | false }. Conta inativa não consegue entrar.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Status alterado"),
+            @ApiResponse(responseCode = "400", description = "Campo ativo ausente"),
+            @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    })
+    public ResponseEntity<UsuarioResponseDto> alterarStatus(@PathVariable Integer id, @RequestBody Map<String, Boolean> corpo) {
+        Boolean ativo = corpo.get("ativo");
+        if (ativo == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Informe o campo ativo.");
+        return ResponseEntity.ok(usuarioService.alterarStatus(id, ativo));
+    }
+
+    @PatchMapping("/{id}/perfil")
+    @Operation(summary = "Alterar perfil do usuário", description = "Corpo: { \"perfil\": \"ADMIN\" | \"GERENTE\" | \"FUNCIONARIO\" }.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Perfil alterado"),
+            @ApiResponse(responseCode = "400", description = "Perfil inválido"),
+            @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
+    })
+    public ResponseEntity<UsuarioResponseDto> alterarPerfil(@PathVariable Integer id, @RequestBody Map<String, String> corpo) {
+        return ResponseEntity.ok(usuarioService.alterarPerfil(id, corpo.get("perfil")));
     }
 }

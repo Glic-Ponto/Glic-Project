@@ -1,6 +1,7 @@
 package school.sptech.glic.service;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,9 +14,13 @@ import school.sptech.glic.entity.Usuario;
 import school.sptech.glic.repository.UsuarioRepository;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 
 @Service
 public class UsuarioService {
+
+    private static final Set<String> PERFIS = Set.of("ADMIN", "GERENTE", "FUNCIONARIO");
 
     private final UsuarioRepository usuarioRepository;
 
@@ -70,6 +75,29 @@ public class UsuarioService {
         }
         usuario.setSenha(dto.getSenhaNova());
         usuarioRepository.save(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UsuarioResponseDto> listar() {
+        return usuarioRepository.findAll(Sort.by("nome")).stream().map(UsuarioResponseDto::new).toList();
+    }
+
+    @Transactional
+    public UsuarioResponseDto alterarStatus(Integer id, boolean ativo) {
+        Usuario usuario = encontrar(id);
+        usuario.setAtivo(ativo);
+        return new UsuarioResponseDto(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponseDto alterarPerfil(Integer id, String perfil) {
+        String normalizado = perfil == null ? "" : perfil.trim().toUpperCase();
+        if (!PERFIS.contains(normalizado)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Perfil inválido. Use ADMIN, GERENTE ou FUNCIONARIO.");
+        }
+        Usuario usuario = encontrar(id);
+        usuario.setPerfil(normalizado);
+        return new UsuarioResponseDto(usuarioRepository.save(usuario));
     }
 
     private Usuario encontrar(Integer id) {

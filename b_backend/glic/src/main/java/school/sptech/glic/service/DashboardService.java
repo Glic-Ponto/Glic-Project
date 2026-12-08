@@ -41,7 +41,8 @@ public class DashboardService {
     public DashboardResumoResponseDto obterResumo(String periodo, LocalDate dataInicio, LocalDate dataFim) {
         IntervaloDashboardDto intervalo = calcularIntervalo(periodo, dataInicio, dataFim);
 
-        List<Venda> vendas = vendaRepository.findByDataVendaBetween(
+        // Orçamentos não entram no faturamento.
+        List<Venda> vendas = vendaRepository.buscarFinalizadasNoPeriodo(
                 intervalo.getInicio(),
                 intervalo.getFim()
         );
@@ -68,11 +69,16 @@ public class DashboardService {
                     int quantidade = item.getQuantidade() != null ? item.getQuantidade() : 0;
 
                     Produto produto = item.getProduto();
-                    String categoria = (produto != null && produto.getCategoria() != null && !produto.getCategoria().isBlank())
-                            ? produto.getCategoria()
-                            : "Sem categoria";
+                    String categoria;
+                    if (produto == null) {
+                        categoria = "Serviços";
+                    } else if (produto.getCategoria() != null && !produto.getCategoria().isBlank()) {
+                        categoria = produto.getCategoria();
+                    } else {
+                        categoria = "Sem categoria";
+                    }
 
-                    String servico = obterNomeServico(produto);
+                    String servico = produto == null ? item.getDescricaoEfetiva() : obterNomeServico(produto);
 
                     double acumuladoCategoria = mapaCategorias.getOrDefault(categoria, 0.0);
                     mapaCategorias.put(categoria, acumuladoCategoria + subtotalItem);
